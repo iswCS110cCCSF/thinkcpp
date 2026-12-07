@@ -27,8 +27,24 @@
 
     <subsection xml:id="chapter12_binary-output">
         <title>Writing bytes with <c>write()</c></title>
+        <p>
+            The <c>write()</c> member function performs unformatted output. It
+            copies a specified number of bytes from memory into the output
+            stream. Its general form is:
+        </p>
+        <p>
+            <c>output_file.write(pointer_to_bytes, byte_count);</c>
+        </p>
+        <p>
+            The first argument identifies the first byte in memory to copy. The
+            second argument specifies exactly how many bytes to copy. Unlike
+            formatted output with <c>&lt;&lt;</c>, <c>write()</c> does not convert
+            an integer into decimal characters, add spaces, or add a newline.
+            The program must define the binary format and write any separators
+            or metadata that the format requires.
+        </p>
         <program xml:id="program_chapter12_binary-output"
-                 language="cpp" line-numbers="yes">
+                 language="cpp" interactive="yes" line-numbers="yes">
             <code><![CDATA[
 #include <cstdint>
 #include <fstream>
@@ -56,14 +72,33 @@ int main() {
         <p>
             The call copies the bytes occupied by <c>value</c>. It does not write
             the four characters <c>1025</c>. The exact byte sequence depends on
-            the object representation used by the implementation.
+            the object representation used by the implementation. The
+            <c>reinterpret_cast</c> provides the byte address in the form that
+            <c>write()</c> expects, while <c>sizeof value</c> supplies the number
+            of bytes to copy. If the operation fails, the output stream records
+            the failure in its state flags.
         </p>
     </subsection>
 
     <subsection xml:id="chapter12_binary-input">
         <title>Reading bytes with <c>read()</c></title>
+        <p>
+            The <c>read()</c> member function performs unformatted input. It
+            attempts to copy a specified number of bytes from the input stream
+            into memory. Its general form is:
+        </p>
+        <p>
+            <c>input_file.read(pointer_to_storage, byte_count);</c>
+        </p>
+        <p>
+            The destination must provide enough storage for the requested number
+            of bytes. Unlike formatted extraction with <c>&gt;&gt;</c>,
+            <c>read()</c> does not skip whitespace, convert characters into a
+            numeric value, or stop at a delimiter. It treats the requested data
+            as a sequence of bytes.
+        </p>
         <program xml:id="program_chapter12_binary-input"
-                 language="cpp" line-numbers="yes">
+                 language="cpp" interactive="yes" line-numbers="yes">
             <code><![CDATA[
 #include <cstdint>
 #include <fstream>
@@ -94,7 +129,138 @@ int main() {
         <p>
             Placing <c>read()</c> in the loop condition ensures that the body
             runs only after a complete value has been read. A final incomplete
-            record is not processed as if it were valid.
+            record is not processed as if it were valid. The related
+            <c>gcount()</c> member function reports how many bytes the most
+            recent unformatted input operation actually transferred.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter12_binary-stream-member-functions">
+        <title>Useful binary-stream member functions</title>
+        <p>
+            The objects named <c>output_file</c> and <c>input_file</c> are stream
+            objects. They provide file operations as well as the stream-state
+            and positioning operations inherited from their stream base classes.
+            The following lists contain the most useful functions for this
+            chapter; they are not complete reference lists.
+        </p>
+
+        <table xml:id="table_chapter12_ofstream-member-functions">
+            <title>Useful functions for an <c>std::ofstream</c> object</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="32%"/>
+                <col width="48%"/>
+                <col width="20%"/>
+                <row header="yes">
+                    <cell><p>Function</p></cell>
+                    <cell><p>Purpose</p></cell>
+                    <cell><p>Category</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>open()</c></p></cell>
+                    <cell><p>Opens a file after the stream object has been created.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>is_open()</c></p></cell>
+                    <cell><p>Reports whether the stream is associated with an open file.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>close()</c></p></cell>
+                    <cell><p>Closes the file and releases the stream's file connection.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>write()</c></p></cell>
+                    <cell><p>Copies a specified number of bytes from memory to the file.</p></cell>
+                    <cell><p>Binary output</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>put()</c></p></cell>
+                    <cell><p>Writes one character to the output stream.</p></cell>
+                    <cell><p>Unformatted output</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>flush()</c></p></cell>
+                    <cell><p>Requests that buffered output be sent to the file.</p></cell>
+                    <cell><p>Buffering</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>seekp()</c> and <c>tellp()</c></p></cell>
+                    <cell><p>Moves to or reports the current output position.</p></cell>
+                    <cell><p>Positioning</p></cell>
+                </row>
+            </tabular>
+        </table>
+
+        <table xml:id="table_chapter12_ifstream-member-functions">
+            <title>Useful functions for an <c>std::ifstream</c> object</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="32%"/>
+                <col width="48%"/>
+                <col width="20%"/>
+                <row header="yes">
+                    <cell><p>Function</p></cell>
+                    <cell><p>Purpose</p></cell>
+                    <cell><p>Category</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>open()</c></p></cell>
+                    <cell><p>Opens a file after the stream object has been created.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>is_open()</c></p></cell>
+                    <cell><p>Reports whether the stream is associated with an open file.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>close()</c></p></cell>
+                    <cell><p>Closes the file and releases the stream's file connection.</p></cell>
+                    <cell><p>File management</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>read()</c></p></cell>
+                    <cell><p>Copies a specified number of bytes from the file into memory.</p></cell>
+                    <cell><p>Binary input</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>get()</c> and <c>getline()</c></p></cell>
+                    <cell><p>Read one character or a sequence of characters from the stream.</p></cell>
+                    <cell><p>Unformatted input</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>gcount()</c></p></cell>
+                    <cell><p>Reports the number of characters transferred by the most recent unformatted input operation.</p></cell>
+                    <cell><p>Input status</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>peek()</c> and <c>ignore()</c></p></cell>
+                    <cell><p>Inspect the next character without removing it, or skip characters.</p></cell>
+                    <cell><p>Input control</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>seekg()</c> and <c>tellg()</c></p></cell>
+                    <cell><p>Moves to or reports the current input position.</p></cell>
+                    <cell><p>Positioning</p></cell>
+                </row>
+            </tabular>
+        </table>
+
+        <p>
+            Both stream types also provide <c>good()</c>, <c>eof()</c>,
+            <c>fail()</c>, <c>bad()</c>, <c>clear()</c>, and an implicit Boolean
+            test such as <c>if (!input_file)</c>. These common operations report
+            or modify the stream state. The insertion operator <c>&lt;&lt;</c> is
+            commonly used with output streams, while the extraction operator
+            <c>&gt;&gt;</c> is commonly used with input streams.
+        </p>
+        <p>
+            The suffix in <c>seekp()</c> refers to the output position, while the
+            suffix in <c>seekg()</c> refers to the input position. The letters
+            come from <q>put</q> and <q>get</q>. Positioning is discussed in more
+            detail in Section 12.6.
         </p>
     </subsection>
 

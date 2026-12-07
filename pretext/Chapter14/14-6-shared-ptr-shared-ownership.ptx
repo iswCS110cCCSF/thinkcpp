@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_shared_ptr_shared_ownership">
+    <title>Shared Ownership with <c>std::shared_ptr</c></title>
+
+    <p>
+        <c>std::shared_ptr</c> manages an object that may have more than one
+        owner. Each copied <c>shared_ptr</c> participates in shared ownership.
+        The object remains alive until the last owning pointer is destroyed or
+        reset. The class is defined in the <c>&lt;memory&gt;</c> header.
+    </p>
+
+    <p>
+        A shared pointer usually manages a dynamically allocated object together
+        with bookkeeping called a <term>control block</term>. The control block
+        records how many owning shared pointers remain. Copying a shared pointer
+        adds an owner; destroying or resetting one removes an owner. A raw
+        pointer that merely observes the object does not affect this count.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_shared_ptr_count">
+        <title>Reference counting</title>
+        <listing xml:id="listing_chapter14_shared_ptr_count">
+            <title>Several owners of one object</title>
+            <program xml:id="program_chapter14_shared_ptr_count"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+int main() {
+    auto first_pointer = std::make_shared<int>(42);
+    std::shared_ptr<int> second_pointer = first_pointer;
+
+    std::cout << *first_pointer << '\n';
+    std::cout << first_pointer.use_count() << '\n';
+
+    second_pointer.reset();
+    std::cout << first_pointer.use_count() << '\n';
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            Copying <c>first_pointer</c> creates another owner of the same
+            integer. <c>use_count()</c> reports the current number of owning
+            <c>shared_ptr</c> objects, although production logic should not
+            normally depend on that count. When <c>second_pointer</c> is reset,
+            <c>first_pointer</c> remains an owner, so the integer remains alive.
+        </p>
+        <p>
+            The <c>shared_ptr</c> variables themselves may be local automatic
+            objects, while the integer and its control block normally live in
+            dynamic storage. Shared ownership does not mean that the object is
+            copied for every owner; all owners refer to the same object.
+        </p>
+        <interactive xml:id="interactive_chapter14_shared_ptr_count"
+                     iframe="https://pythontutor.com/iframe-embed.html#code=%23include%20%3Ciostream%3E%0A%23include%20%3Cmemory%3E%0A%0Aint%20main%28%29%20%7B%0A%20%20%20%20auto%20first_owner%20%3D%20std%3A%3Amake_shared%3Cint%3E%2842%29%3B%0A%20%20%20%20auto%20second_owner%20%3D%20first_owner%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20first_owner.use_count%28%29%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20second_owner.reset%28%29%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20first_owner.use_count%28%29%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20return%200%3B%0A%7D&amp;codeDivHeight=360&amp;codeDivWidth=420&amp;cppShowMemAddrs=true&amp;curInstr=0&amp;origin=opt-frontend.js&amp;py=cpp_g%2B%2B9.3.0"
+                     width="100%"
+                     aspect="16:10">
+        </interactive>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_shared_ptr_when">
+        <title>When shared ownership is appropriate</title>
+        <p>
+            Shared ownership is appropriate when independent parts of a program
+            genuinely need to keep an object alive and no single part can be
+            identified as the owner. It is not a default replacement for
+            <c>unique_ptr</c>. If one clear owner exists, exclusive ownership is
+            simpler and communicates more information.
+        </p>
+        <table xml:id="table_chapter14_unique_shared_comparison">
+            <title>Exclusive and shared ownership</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="28%"/>
+                <col width="36%"/>
+                <col width="36%"/>
+                <row header="yes">
+                    <cell><p>Feature</p></cell>
+                    <cell><p><c>std::unique_ptr</c></p></cell>
+                    <cell><p><c>std::shared_ptr</c></p></cell>
+                </row>
+                <row><cell><p>Ownership</p></cell><cell><p>One owner</p></cell><cell><p>Multiple owners</p></cell></row>
+                <row><cell><p>Copying</p></cell><cell><p>Not copyable</p></cell><cell><p>Copies share ownership</p></cell></row>
+                <row><cell><p>Transfer</p></cell><cell><p>Move with <c>std::move</c></p></cell><cell><p>Copy to add an owner</p></cell></row>
+                <row><cell><p>Default recommendation</p></cell><cell><p>Prefer when one owner is sufficient.</p></cell><cell><p>Use only when shared lifetime is required.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_make_shared">
+        <title>Prefer <c>make_shared()</c></title>
+        <p>
+            <c>std::make_shared&lt;T&gt;(...)</c> constructs an object and returns a
+            <c>shared_ptr</c> that owns it. It is usually clearer and safer than
+            writing <c>std::shared_ptr&lt;T&gt;(new T{...})</c>. The next section
+            explains how a shared pointer can be used without becoming another
+            owner.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_shared_ptr">
+        <title>Exercises</title>
+        <exercise label="chapter14_shared_mc">
+            <statement><p>When does an object owned by <c>std::shared_ptr</c> get destroyed?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>When the first shared pointer is reset</p></statement><feedback><p>Other owners may still keep the object alive.</p></feedback></choice>
+                <choice correct="yes"><statement><p>When the last owning shared pointer is destroyed or reset</p></statement><feedback><p>Shared ownership uses a count of owners.</p></feedback></choice>
+                <choice><statement><p>Immediately after <c>make_shared()</c> returns</p></statement><feedback><p>The returned pointer owns the object.</p></feedback></choice>
+                <choice><statement><p>Only when the program calls <c>delete</c></p></statement><feedback><p>Smart pointers manage destruction automatically.</p></feedback></choice>
+                <choice><statement><p>Whenever any shared pointer is read</p></statement><feedback><p>Reading a pointer does not affect the object's lifetime.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_shared_multiple">
+            <statement><p>Select all appropriate guidance about shared ownership.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Prefer <c>unique_ptr</c> when one clear owner exists.</p></statement><feedback><p>Exclusive ownership is simpler when possible.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Copying a <c>shared_ptr</c> adds an owner.</p></statement><feedback><p>The reference count increases.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>make_shared()</c> is preferred for ordinary shared allocation.</p></statement><feedback><p>It constructs and owns the object directly.</p></feedback></choice>
+                <choice><statement><p>Every raw pointer observing the object increases the owner count.</p></statement><feedback><p>Only owning shared pointers affect the count.</p></feedback></choice>
+                <choice><statement><p>A <c>weak_ptr</c> increases the owning reference count.</p></statement><feedback><p>A weak pointer observes without owning.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_shared_second_mc">
+            <statement><p>What does copying a <c>std::shared_ptr</c> normally do?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It creates an independent copy of the managed object.</p></statement><feedback><p>Shared pointers refer to the same object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It creates another owner and increases the ownership count.</p></statement><feedback><p>The copied smart pointer shares the same managed object.</p></feedback></choice>
+                <choice><statement><p>It changes the pointer into a raw pointer.</p></statement><feedback><p>The type remains <c>shared_ptr</c>.</p></feedback></choice>
+                <choice><statement><p>It immediately destroys the original object.</p></statement><feedback><p>Adding an owner keeps the object alive.</p></feedback></choice>
+                <choice><statement><p>It turns shared ownership into exclusive ownership.</p></statement><feedback><p>Copying preserves shared ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_shared_second_multiple">
+            <statement><p>Select all statements that correctly describe a shared-pointer control block.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It tracks the number of owning shared pointers.</p></statement><feedback><p>The count determines when the managed object can be destroyed.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It supports automatic destruction when the last owner disappears.</p></statement><feedback><p>The object remains alive while an owner remains.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It is shared by copies of the same <c>shared_ptr</c>.</p></statement><feedback><p>Copies participate in the same ownership group.</p></feedback></choice>
+                <choice><statement><p>It is increased by every raw pointer observation.</p></statement><feedback><p>Raw observers do not contribute to ownership.</p></feedback></choice>
+                <choice><statement><p>It guarantees that ownership cycles are impossible.</p></statement><feedback><p>Cycles can still occur with shared ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_shared_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to create two shared owners.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>auto first_pointer = std::make_shared&lt;int&gt;(42);</cline></block>
+                <block order="2"><cline>std::shared_ptr&lt;int&gt; second_pointer = first_pointer;</cline></block>
+                <block order="3"><cline>std::cout &lt;&lt; *second_pointer &lt;&lt; '\n';</cline></block>
+                <block order="1" correct="no"><cline>delete first_pointer;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

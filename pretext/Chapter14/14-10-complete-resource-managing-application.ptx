@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_complete_resource_managing_application">
+    <title>A Complete Resource-Managing Application</title>
+
+    <p>
+        The final example combines the chapter's ideas. A
+        <c>ShapeGallery</c> owns polymorphic shape objects through
+        <c>std::unique_ptr</c>. It uses a reference for a non-owning operation and
+        uses an output file stream as an RAII-managed file resource.
+    </p>
+
+    <p>
+        This is a useful way to evaluate a design: identify every resource, name
+        its owner, and then check whether the owner's lifetime matches the
+        resource's required lifetime. The gallery owns shapes because it creates
+        and stores them. The file stream owns the open file connection only while
+        the report-writing operation is active.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_shape_gallery_design">
+        <title>Designing the owner</title>
+        <p>
+            The gallery owns its shapes because the shapes are created for the
+            gallery and should remain alive as long as the gallery needs them.
+            The <c>add_shape()</c> function accepts a <c>unique_ptr</c> by value,
+            so ownership is transferred into the gallery.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_shape_gallery_program">
+        <title>Saving a report from owned polymorphic objects</title>
+        <listing xml:id="listing_chapter14_shape_gallery_application">
+            <title>A complete RAII and smart-pointer application</title>
+            <program xml:id="program_chapter14_shape_gallery_application"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+
+class Shape2D {
+public:
+    virtual ~Shape2D() = default;
+    virtual double calculate_area() const = 0;
+};
+
+class Circle : public Shape2D {
+private:
+    double radius;
+
+public:
+    Circle(double starting_radius)
+        : radius{starting_radius} {
+    }
+
+    double calculate_area() const override {
+        return 3.14159 * radius * radius;
+    }
+};
+
+class Rectangle : public Shape2D {
+private:
+    double width;
+    double height;
+
+public:
+    Rectangle(double starting_width, double starting_height)
+        : width{starting_width}, height{starting_height} {
+    }
+
+    double calculate_area() const override {
+        return width * height;
+    }
+};
+
+class ShapeGallery {
+private:
+    std::vector<std::unique_ptr<Shape2D>> shapes;
+
+public:
+    void add_shape(std::unique_ptr<Shape2D> shape) {
+        shapes.push_back(std::move(shape));
+    }
+
+    void save_area_report(const std::string& filename) const {
+        std::ofstream output_file{filename};
+        if (!output_file) {
+            return;
+        }
+
+        output_file << std::fixed << std::setprecision(2);
+        for (const auto& shape : shapes) {
+            output_file << shape->calculate_area() << '\n';
+        }
+    }
+
+    void print_areas() const {
+        for (const auto& shape : shapes) {
+            std::cout << shape->calculate_area() << '\n';
+        }
+    }
+};
+
+int main() {
+    ShapeGallery gallery;
+    gallery.add_shape(std::make_unique<Circle>(2.0));
+    gallery.add_shape(std::make_unique<Rectangle>(4.0, 3.0));
+
+    gallery.print_areas();
+    gallery.save_area_report("areas.txt");
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The gallery does not call <c>delete</c>. Its vector destroys each
+            <c>unique_ptr</c>, the smart pointers destroy the derived shapes, and
+            the output stream closes the report file when its scope ends. One
+            ownership design therefore handles both normal execution and early
+            returns safely.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_resource_management_summary">
+        <title>Ownership decisions in the application</title>
+        <table xml:id="table_chapter14_resource_management_summary">
+            <title>Resource-management choices</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="30%"/>
+                <col width="35%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Resource</p></cell>
+                    <cell><p>Manager</p></cell>
+                    <cell><p>Reason</p></cell>
+                </row>
+                <row><cell><p>Shape objects</p></cell><cell><p><c>std::unique_ptr</c></p></cell><cell><p>The gallery has one clear owner.</p></cell></row>
+                <row><cell><p>Shape interface</p></cell><cell><p>Virtual functions</p></cell><cell><p>Different derived shapes provide different behavior.</p></cell></row>
+                <row><cell><p>Output file</p></cell><cell><p><c>std::ofstream</c></p></cell><cell><p>RAII closes the file automatically.</p></cell></row>
+                <row><cell><p>Function access</p></cell><cell><p><c>const</c> reference</p></cell><cell><p>The function observes the object without owning it.</p></cell></row>
+            </tabular>
+        </table>
+        <p>
+            The most important design habit is to decide ownership before writing
+            pointer code. Once the owner is represented by an RAII type, cleanup
+            becomes a consequence of object lifetime rather than a collection of
+            manual instructions.
+        </p>
+        <p>
+            Notice that the program still checks whether the output file opened
+            successfully. RAII guarantees cleanup after successful acquisition;
+            it does not guarantee that an external operation such as opening a
+            file will succeed. Resource safety and error handling work together.
+        </p>
+        <p>
+            When reviewing a resource-managing program, ask three questions: Who
+            owns each resource? What event ends that ownership? What happens if
+            an operation fails halfway through? If those answers are visible in
+            the types and scopes, the program is usually easier to maintain.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_complete_application">
+        <title>Exercises</title>
+        <exercise label="chapter14_complete_mc">
+            <statement><p>Who destroys the shapes in the <c>ShapeGallery</c> example?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p><c>main()</c> calls <c>delete</c> for every shape.</p></statement><feedback><p>The example contains no manual deletion.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The vector destroys its <c>unique_ptr</c> elements, which destroy the shapes.</p></statement><feedback><p>Ownership is released through the RAII chain.</p></feedback></choice>
+                <choice><statement><p>The raw pointer returned by <c>get()</c> destroys them.</p></statement><feedback><p>A raw observer does not own an object.</p></feedback></choice>
+                <choice><statement><p>The output file stream destroys them.</p></statement><feedback><p>The stream manages the file, not the shapes.</p></feedback></choice>
+                <choice><statement><p>The operating system destroys them before the vector is destroyed.</p></statement><feedback><p>The vector and its smart pointers manage the shape lifetimes.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_complete_multiple">
+            <statement><p>Select all design decisions used in the complete application.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The gallery owns shapes through <c>unique_ptr</c>.</p></statement><feedback><p>The gallery creates and stores the shapes.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Virtual functions preserve polymorphic behavior.</p></statement><feedback><p>The base interface calls the appropriate derived calculation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The file stream manages the output file through RAII.</p></statement><feedback><p>The stream closes when its scope ends.</p></feedback></choice>
+                <choice><statement><p>The program uses raw <c>delete</c> for every shape.</p></statement><feedback><p>Smart pointers perform cleanup automatically.</p></feedback></choice>
+                <choice><statement><p>The output file's lifetime is controlled by the shape vector.</p></statement><feedback><p>The file stream manages the file independently.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_complete_second_mc">
+            <statement><p>What happens when <c>ShapeGallery::save_area_report()</c> returns?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The shapes are copied into the file stream.</p></statement><feedback><p>The stream writes area values; it does not own the shapes.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The local output stream is destroyed and closes its file resource.</p></statement><feedback><p>The file stream uses RAII.</p></feedback></choice>
+                <choice><statement><p>The vector releases every shape through a raw <c>delete</c> loop.</p></statement><feedback><p>The gallery retains ownership until its own lifetime ends.</p></feedback></choice>
+                <choice><statement><p>The base class becomes the owner of the shapes.</p></statement><feedback><p>Ownership remains with the gallery's smart pointers.</p></feedback></choice>
+                <choice><statement><p>The operating system keeps the file open permanently.</p></statement><feedback><p>The stream closes when its lifetime ends.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_complete_second_multiple">
+            <statement><p>Select all design questions that should be asked about a resource-managing application.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Who owns each resource?</p></statement><feedback><p>Every resource needs a clear lifetime manager.</p></feedback></choice>
+                <choice correct="yes"><statement><p>What event ends that ownership?</p></statement><feedback><p>The cleanup event should be clear from scope and types.</p></feedback></choice>
+                <choice correct="yes"><statement><p>What happens if acquisition or processing fails?</p></statement><feedback><p>Failure paths must preserve resource safety.</p></feedback></choice>
+                <choice><statement><p>Which pointer should call <c>delete</c> regardless of ownership?</p></statement><feedback><p>Deletion depends on ownership and should not be arbitrary.</p></feedback></choice>
+                <choice><statement><p>Can every resource be ignored because the operating system cleans it up?</p></statement><feedback><p>Programs should release resources at the correct time.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_complete_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to add a derived shape to the owning gallery.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>ShapeGallery gallery;</cline></block>
+                <block order="2"><cline>gallery.add_shape(</cline></block>
+                <block order="3"><cline>    std::make_unique&lt;Circle&gt;(2.0)</cline></block>
+                <block order="4"><cline>);</cline></block>
+                <block order="1" correct="no"><cline>gallery.add_shape(new Circle{2.0});</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

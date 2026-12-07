@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<exercises xml:id="chapter15_exercises">
+    <title>Chapter 15 Exercises</title>
+    <exercise xml:id="chapter15_component_exercise_template">
+        <statement><p>What is the main purpose of a C++ template?</p></statement>
+        <choices randomize="yes">
+            <choice><statement><p>To postpone every error until runtime</p></statement><feedback><p>Templates are checked during compilation.</p></feedback></choice>
+            <choice correct="yes"><statement><p>To describe reusable code for multiple types or compile-time values</p></statement><feedback><p>Templates express a compile-time pattern.</p></feedback></choice>
+            <choice><statement><p>To replace all class definitions</p></statement><feedback><p>Classes and class templates are both useful.</p></feedback></choice>
+            <choice><statement><p>To make every type inherit from one base class</p></statement><feedback><p>Templates do not require inheritance.</p></feedback></choice>
+            <choice><statement><p>To store values in a binary file</p></statement><feedback><p>Templates describe program code, not file formats.</p></feedback></choice>
+        </choices>
+    </exercise>
+    <exercise xml:id="chapter15_component_exercise_instantiation">
+        <statement><p>Select all statements about template instantiation.</p></statement>
+        <choices randomize="yes" multiple-correct="yes">
+            <choice correct="yes"><statement><p>It occurs during compilation.</p></statement><feedback><p>The compiler generates a specialization.</p></feedback></choice>
+            <choice correct="yes"><statement><p>It uses supplied template arguments.</p></statement><feedback><p>Arguments determine the selected type or value.</p></feedback></choice>
+            <choice correct="yes"><statement><p>It checks whether the selected type supports required operations.</p></statement><feedback><p>Generic code still has requirements.</p></feedback></choice>
+            <choice><statement><p>It waits for user input before selecting a type.</p></statement><feedback><p>Template selection is not a runtime decision.</p></feedback></choice>
+            <choice><statement><p>It always generates every possible type specialization.</p></statement><feedback><p>Only needed specializations are generally instantiated.</p></feedback></choice>
+        </choices>
+    </exercise>
+    <exercise xml:id="chapter15_component_exercise_headers">
+        <statement><p>Why are template definitions commonly placed in header files?</p></statement>
+        <choices randomize="yes">
+            <choice><statement><p>Headers execute before <c>main()</c>.</p></statement><feedback><p>Headers are processed as source text.</p></feedback></choice>
+            <choice correct="yes"><statement><p>The compiler needs to see the definition when it instantiates the template.</p></statement><feedback><p>The definition is the code-generation pattern.</p></feedback></choice>
+            <choice><statement><p>Headers automatically create heap objects.</p></statement><feedback><p>Header inclusion does not itself allocate objects.</p></feedback></choice>
+            <choice><statement><p>Templates cannot be used in source files.</p></statement><feedback><p>Templates can be defined and used in one source file.</p></feedback></choice>
+            <choice><statement><p>Header guards perform type deduction.</p></statement><feedback><p>Header guards prevent repeated inclusion.</p></feedback></choice>
+        </choices>
+    </exercise>
+    <exercise xml:id="chapter15_component_exercise_adt">
+        <statement><p>Select all characteristics of a template-based abstract data type.</p></statement>
+        <choices randomize="yes" multiple-correct="yes">
+            <choice correct="yes"><statement><p>It provides a public set of operations.</p></statement><feedback><p>The interface describes what users can do.</p></feedback></choice>
+            <choice correct="yes"><statement><p>It protects or hides its representation.</p></statement><feedback><p>Abstraction separates use from implementation.</p></feedback></choice>
+            <choice correct="yes"><statement><p>It preserves invariants through its operations.</p></statement><feedback><p>Valid operations keep the object valid.</p></feedback></choice>
+            <choice><statement><p>It must expose every data member publicly.</p></statement><feedback><p>Public representation can weaken abstraction.</p></feedback></choice>
+            <choice><statement><p>Its template parameter removes the need for requirements.</p></statement><feedback><p>Generic types still depend on supported operations.</p></feedback></choice>
+        </choices>
+    </exercise>
+</exercises>

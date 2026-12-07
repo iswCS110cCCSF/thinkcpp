@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_non_type_template_parameters">
+    <title>Non-Type Template Parameters</title>
+
+    <p>
+        A template parameter can represent a compile-time value instead of a
+        type. Such a parameter is called a <term>non-type template parameter</term>.
+        The second parameter of <c>std::array&lt;T, N&gt;</c> is a familiar example:
+        <c>N</c> is the array's size.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_fixed_buffer">
+        <title>A fixed-size buffer template</title>
+        <listing xml:id="listing_chapter15_fixed_buffer">
+            <title>A class template with a type and a compile-time size</title>
+            <program xml:id="program_chapter15_fixed_buffer"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <array>
+#include <iostream>
+
+template <typename T, std::size_t Size>
+class FixedBuffer {
+private:
+    std::array<T, Size> values{};
+
+public:
+    std::size_t size() const {
+        return Size;
+    }
+
+    T& at(std::size_t index) {
+        return values.at(index);
+    }
+};
+
+int main() {
+    FixedBuffer<int, 3> scores;
+    scores.at(0) = 88;
+    scores.at(1) = 94;
+
+    std::cout << scores.size() << '\n';
+    std::cout << scores.at(1) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            <c>int</c> supplies the type parameter and <c>3</c> supplies the
+            compile-time size parameter. The size is part of the generated class
+            type, so <c>FixedBuffer&lt;int, 3&gt;</c> and
+            <c>FixedBuffer&lt;int, 5&gt;</c> are different types.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_compile_time_values">
+        <title>Compile-time values and run-time values</title>
+        <table xml:id="table_chapter15_type_and_non_type_parameters">
+            <title>Two kinds of template parameters</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="28%"/>
+                <col width="36%"/>
+                <col width="36%"/>
+                <row header="yes">
+                    <cell><p>Parameter</p></cell>
+                    <cell><p>Example</p></cell>
+                    <cell><p>Determines...</p></cell>
+                </row>
+                <row><cell><p>Type parameter</p></cell><cell><p><c>typename T</c></p></cell><cell><p>The type of an object or operation.</p></cell></row>
+                <row><cell><p>Non-type parameter</p></cell><cell><p><c>std::size_t Size</c></p></cell><cell><p>A compile-time value such as an array size.</p></cell></row>
+                <row><cell><p>Ordinary function parameter</p></cell><cell><p><c>std::size_t index</c></p></cell><cell><p>A value supplied while the program runs.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_array_connection">
+        <title>Connection to <c>std::array</c></title>
+        <p>
+            The syntax <c>std::array&lt;double, 5&gt;</c> combines both ideas. The
+            first argument identifies the element type, and the second gives the
+            fixed size at compile time. This allows the array object to store its
+            size as part of its type while still providing a standard container
+            interface.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_non_type_parameters">
+        <title>Exercises</title>
+        <exercise label="chapter15_non_type_mc">
+            <statement><p>What is <c>3</c> in <c>FixedBuffer&lt;int, 3&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>A run-time index</p></statement><feedback><p>The value appears as a template argument.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A non-type template argument representing a compile-time size</p></statement><feedback><p>It determines the fixed buffer specialization.</p></feedback></choice>
+                <choice><statement><p>A variable initialized inside <c>main()</c></p></statement><feedback><p>The value is supplied before the object is created.</p></feedback></choice>
+                <choice><statement><p>A function return value</p></statement><feedback><p>The value is a template argument.</p></feedback></choice>
+                <choice><statement><p>A value that must be entered by the user at runtime</p></statement><feedback><p>Non-type template arguments must be known during compilation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_non_type_multiple">
+            <statement><p>Select all true statements about non-type template parameters.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>They represent compile-time values.</p></statement><feedback><p>Array sizes are a common example.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They can make different specializations distinct types.</p></statement><feedback><p>Different sizes produce different <c>std::array</c> types.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::array&lt;T, N&gt;</c> uses a type and a non-type parameter.</p></statement><feedback><p><c>T</c> is a type and <c>N</c> is a value.</p></feedback></choice>
+                <choice><statement><p>They are always values read from <c>std::cin</c>.</p></statement><feedback><p>Template arguments must be known during compilation.</p></feedback></choice>
+                <choice><statement><p>They can be changed without changing the resulting type.</p></statement><feedback><p>Different compile-time values can produce different specializations.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_non_type_second_mc">
+            <statement><p>Why must the size in <c>FixedBuffer&lt;int, 4&gt;</c> be known during compilation?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Because the buffer can never store integers</p></statement><feedback><p>The type argument can be <c>int</c>.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The size is a non-type template argument used to form a specialization.</p></statement><feedback><p>The compiler uses the value to determine the fixed-size type.</p></feedback></choice>
+                <choice><statement><p>Because all arrays are stored in files</p></statement><feedback><p>Storage location is not the reason for the compile-time requirement.</p></feedback></choice>
+                <choice><statement><p>Because <c>std::array</c> reads its size from <c>std::cin</c>.</p></statement><feedback><p>Template arguments are not runtime input.</p></feedback></choice>
+                <choice><statement><p>Because the value is always equal to the number of objects in <c>main()</c>.</p></statement><feedback><p>The value is supplied as a template argument.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_non_type_second_multiple">
+            <statement><p>Select all consequences of changing the non-type argument in <c>std::array&lt;int, N&gt;</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The resulting type can be different.</p></statement><feedback><p><c>std::array&lt;int, 4&gt;</c> and <c>std::array&lt;int, 5&gt;</c> are distinct types.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The fixed capacity changes.</p></statement><feedback><p>The non-type argument represents the number of elements.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The compiler can use the value when laying out the object.</p></statement><feedback><p>Compile-time values can determine fixed storage.</p></feedback></choice>
+                <choice><statement><p>The value can be changed by assigning to the array at runtime.</p></statement><feedback><p>The number of elements is part of the type.</p></feedback></choice>
+                <choice><statement><p>The type becomes automatically resizable.</p></statement><feedback><p>Fixed-size arrays do not grow automatically.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_non_type_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to declare a fixed-size array with a compile-time size.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>std::array&lt;double, 5&gt; temperatures{};</cline></block>
+                <block order="2"><cline>temperatures[0] = 21.5;</cline></block>
+                <block order="3"><cline>std::cout &lt;&lt; temperatures.size() &lt;&lt; '\n';</cline></block>
+                <block order="1" correct="no"><cline>std::array&lt;double, user_size&gt; temperatures{};</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

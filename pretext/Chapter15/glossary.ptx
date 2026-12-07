@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary xml:id="chapter15_glossary">
+    <title>Chapter 15 Glossary</title>
+    <gi xml:id="chapter15_glossary_template"><title>template</title><p>A compile-time pattern from which functions or classes can be generated for specific arguments.</p></gi>
+    <gi xml:id="chapter15_glossary_generic_programming"><title>generic programming</title><p>Designing algorithms and data structures to work with many types that satisfy stated requirements.</p></gi>
+    <gi xml:id="chapter15_glossary_template_parameter"><title>template parameter</title><p>A placeholder for a type or compile-time value in a template declaration.</p></gi>
+    <gi xml:id="chapter15_glossary_template_argument"><title>template argument</title><p>A type or value supplied for a template parameter.</p></gi>
+    <gi xml:id="chapter15_glossary_instantiation"><title>template instantiation</title><p>The compile-time process of generating a usable specialization from a template and its arguments.</p></gi>
+    <gi xml:id="chapter15_glossary_function_template"><title>function template</title><p>A template that describes a family of related functions.</p></gi>
+    <gi xml:id="chapter15_glossary_class_template"><title>class template</title><p>A template that describes a family of related classes.</p></gi>
+    <gi xml:id="chapter15_glossary_type_deduction"><title>type deduction</title><p>The compiler's process of determining template arguments from function arguments or context.</p></gi>
+    <gi xml:id="chapter15_glossary_explicit_template_argument"><title>explicit template argument</title><p>A template argument written directly in angle brackets by the programmer.</p></gi>
+    <gi xml:id="chapter15_glossary_non_type_parameter"><title>non-type template parameter</title><p>A template parameter representing a compile-time value rather than a type.</p></gi>
+    <gi xml:id="chapter15_glossary_specialization"><title>specialization</title><p>A particular implementation generated or supplied for selected template arguments.</p></gi>
+    <gi xml:id="chapter15_glossary_full_specialization"><title>full specialization</title><p>A complete implementation for one exact combination of template arguments, introduced with <c>template &lt;&gt;</c>.</p></gi>
+    <gi xml:id="chapter15_glossary_static_assert"><title><c>static_assert</c></title><p>A compile-time check that stops compilation when its condition is false.</p></gi>
+    <gi xml:id="chapter15_glossary_header_guard"><title>header guard</title><p>A preprocessor pattern that prevents a header's contents from being included repeatedly in one translation unit.</p></gi>
+    <gi xml:id="chapter15_glossary_translation_unit"><title>translation unit</title><p>A source file after its included header contents have been processed by the preprocessor.</p></gi>
+    <gi xml:id="chapter15_glossary_adt"><title>abstract data type</title><p>A type described by its public operations and guarantees rather than its representation.</p></gi>
+    <gi xml:id="chapter15_glossary_invariant"><title>invariant</title><p>A rule about an object's valid state that its operations should preserve.</p></gi>
+    <gi xml:id="chapter15_glossary_requirement"><title>template requirement</title><p>An operation or property that a type must provide for an instantiation to compile.</p></gi>
+    <gi xml:id="chapter15_glossary_standard_algorithm"><title>standard algorithm</title><p>A reusable generic algorithm provided by the C++ standard library.</p></gi>
+    <gi xml:id="chapter15_glossary_specialization_type"><title>specialization type</title><p>The concrete function or class type produced after template arguments are supplied.</p></gi>
+</glossary>

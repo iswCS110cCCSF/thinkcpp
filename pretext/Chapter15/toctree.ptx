@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<chapter xmlns:xi="http://www.w3.org/2001/XInclude"
+         xml:id="chapter15_templates_generic_programming"
+         xml:lang="en-US">
+    <title>Templates and Generic Programming</title>
+
+    <xi:include href="./15-1-why-templates-exist.ptx"/>
+    <xi:include href="./15-2-function-templates.ptx"/>
+    <xi:include href="./15-3-type-deduction-and-explicit-template-arguments.ptx"/>
+    <xi:include href="./15-4-template-parameters-references-and-overloading.ptx"/>
+    <xi:include href="./15-5-class-templates.ptx"/>
+    <xi:include href="./15-6-non-type-template-parameters.ptx"/>
+    <xi:include href="./15-7-templates-and-header-files.ptx"/>
+    <xi:include href="./15-8-specialization-and-compile-time-checks.ptx"/>
+    <xi:include href="./15-9-template-based-abstract-data-types.ptx"/>
+    <xi:include href="./15-10-standard-library-templates-and-generic-algorithms.ptx"/>
+    <xi:include href="./glossary.ptx"/>
+    <xi:include href="./exercises.ptx"/>
+    <xi:include href="./mixed-up-code.ptx"/>
+    <xi:include href="./coding-practice.ptx"/>
+</chapter>

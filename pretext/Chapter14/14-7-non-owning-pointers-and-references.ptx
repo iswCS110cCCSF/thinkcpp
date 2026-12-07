@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_non_owning_pointers_and_references">
+    <title>Non-Owning Pointers and References</title>
+
+    <p>
+        Not every function that receives a pointer or reference should become an
+        owner. A non-owning parameter can inspect or modify an object while a
+        different part of the program remains responsible for its lifetime.
+        Making this distinction explicit prevents accidental deletion and
+        dangling references.
+    </p>
+
+    <p>
+        This distinction is especially important for function parameters. A
+        <c>const T&amp;</c> communicates that a valid object is required and will
+        only be observed. A pointer communicates that the object may be absent
+        when <c>nullptr</c> is meaningful. Neither parameter gives the function
+        permission to call <c>delete</c> unless the interface explicitly transfers
+        ownership.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_reference_observer">
+        <title>References as non-owning parameters</title>
+        <listing xml:id="listing_chapter14_reference_observer">
+            <title>A reference observes an existing object</title>
+            <program xml:id="program_chapter14_reference_observer"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+void increase_score(int& score) {
+    ++score;
+}
+
+void print_score(const int& score) {
+    std::cout << score << '\n';
+}
+
+int main() {
+    int score{90};
+    increase_score(score);
+    print_score(score);
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            Neither function owns <c>score</c>. The caller owns the automatic
+            object, while the functions use references as non-owning aliases. A
+            reference is appropriate when a valid object is required and null is
+            not a meaningful argument.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_raw_pointer_observer">
+        <title>Raw pointers as optional observers</title>
+        <p>
+            A raw pointer is useful as a non-owning observer when the function
+            needs to represent the possibility of no object. The function must
+            document that it does not delete the pointer and must check for
+            <c>nullptr</c> before dereferencing it.
+        </p>
+        <listing xml:id="listing_chapter14_raw_pointer_observer">
+            <title>A raw pointer can represent an optional object</title>
+            <program xml:id="program_chapter14_raw_pointer_observer"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+void print_optional_score(const int* score_pointer) {
+    if (score_pointer == nullptr) {
+        std::cout << "No score\n";
+        return;
+    }
+
+    std::cout << *score_pointer << '\n';
+}
+
+int main() {
+    int score{95};
+    print_optional_score(&score);
+    print_optional_score(nullptr);
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_observer_lifetime">
+        <title>The observer must not outlive the owner</title>
+        <p>
+            A non-owning pointer or reference is safe only while its target still
+            exists. A function may use a temporary observer during a call, but it
+            must not store that observer beyond the owner's lifetime. If an object
+            must remain alive, pass or store an owning smart pointer instead.
+        </p>
+        <table xml:id="table_chapter14_non_owning_choices">
+            <title>Choosing a non-owning interface</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="30%"/>
+                <col width="35%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Parameter</p></cell>
+                    <cell><p>Meaning</p></cell>
+                    <cell><p>Use when...</p></cell>
+                </row>
+                <row><cell><p><c>const T&amp;</c></p></cell><cell><p>Required, read-only object</p></cell><cell><p>The function must receive a valid object and will not modify it.</p></cell></row>
+                <row><cell><p><c>T&amp;</c></p></cell><cell><p>Required, modifiable object</p></cell><cell><p>The function must receive a valid object and may change it.</p></cell></row>
+                <row><cell><p><c>const T*</c></p></cell><cell><p>Optional, read-only object</p></cell><cell><p><c>nullptr</c> is a meaningful absence value.</p></cell></row>
+                <row><cell><p><c>T*</c></p></cell><cell><p>Optional, modifiable object</p></cell><cell><p>The function may modify the object when the pointer is not null.</p></cell></row>
+            </tabular>
+        </table>
+        <p>
+            The caller remains responsible for ensuring that an observer is not
+            used after the owner destroys its target. A reference cannot be
+            reseated or made null, while a raw pointer can be changed to
+            <c>nullptr</c> or to another target. These differences affect the
+            interface a function should expose.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_non_owning">
+        <title>Exercises</title>
+        <exercise label="chapter14_observer_mc">
+            <statement><p>Which parameter best expresses a required read-only object that the function does not own?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p><c>std::unique_ptr&lt;const int&gt;</c></p></statement><feedback><p>This expresses ownership, not merely observation.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>const int&amp;</c></p></statement><feedback><p>A constant reference requires a valid read-only object without owning it.</p></feedback></choice>
+                <choice><statement><p><c>int*</c> followed by <c>delete</c></p></statement><feedback><p>The function should not delete an object it does not own.</p></feedback></choice>
+                <choice><statement><p><c>std::shared_ptr&lt;int&gt;</c> in every case</p></statement><feedback><p>Shared ownership should not be used when observation is enough.</p></feedback></choice>
+                <choice><statement><p><c>int&amp;&amp;</c> followed by an unconditional <c>delete</c></p></statement><feedback><p>A reference parameter does not by itself transfer ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_observer_multiple">
+            <statement><p>Select all true statements about non-owning observers.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A reference cannot represent a null object.</p></statement><feedback><p>A reference must bind to an existing object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A raw pointer can represent optional absence with <c>nullptr</c>.</p></statement><feedback><p>Nullability is one reason to choose a pointer.</p></feedback></choice>
+                <choice correct="yes"><statement><p>An observer must not outlive its target.</p></statement><feedback><p>Otherwise it becomes dangling.</p></feedback></choice>
+                <choice><statement><p>A non-owning pointer should normally call <c>delete</c>.</p></statement><feedback><p>Deleting requires ownership.</p></feedback></choice>
+                <choice><statement><p>A reference can safely bind to <c>nullptr</c>.</p></statement><feedback><p>References must bind to valid objects.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_observer_second_mc">
+            <statement><p>Which parameter best represents an optional, non-owning object?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p><c>const int&amp;</c></p></statement><feedback><p>A reference requires an existing object.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>const int*</c></p></statement><feedback><p>A pointer can represent absence with <c>nullptr</c>.</p></feedback></choice>
+                <choice><statement><p><c>std::unique_ptr&lt;const int&gt;</c></p></statement><feedback><p>This represents ownership rather than observation.</p></feedback></choice>
+                <choice><statement><p><c>const int</c></p></statement><feedback><p>A value parameter receives a copy rather than an observer.</p></feedback></choice>
+                <choice><statement><p><c>std::shared_ptr&lt;const int&gt;</c> in every case</p></statement><feedback><p>Shared ownership is unnecessary when observation is enough.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_observer_second_multiple">
+            <statement><p>Select all rules that apply to non-owning observers.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>They must not be used after their target is destroyed.</p></statement><feedback><p>Otherwise the observer becomes dangling.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They must not call <c>delete</c> unless ownership was explicitly transferred.</p></statement><feedback><p>Access does not imply ownership.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A raw pointer should be checked before dereferencing when it may be null.</p></statement><feedback><p><c>nullptr</c> represents absence.</p></feedback></choice>
+                <choice><statement><p>A reference can be tested against <c>nullptr</c>.</p></statement><feedback><p>References are not nullable.</p></feedback></choice>
+                <choice><statement><p>A non-owning observer automatically keeps its target alive.</p></statement><feedback><p>Only an owning resource manager controls lifetime.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_observer_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to safely handle an optional non-owning pointer.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>if (score_pointer == nullptr) {</cline></block>
+                <block order="2"><cline>    return;</cline></block>
+                <block order="3"><cline>}</cline></block>
+                <block order="4"><cline>std::cout &lt;&lt; *score_pointer &lt;&lt; '\n';</cline></block>
+                <block order="1" correct="no"><cline>delete score_pointer;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

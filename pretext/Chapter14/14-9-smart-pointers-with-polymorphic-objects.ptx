@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_smart_pointers_with_polymorphic_objects">
+    <title>Smart Pointers with Polymorphic Objects</title>
+
+    <p>
+        Chapter 13 used base-class pointers to work with objects of different
+        derived types. A raw pointer collection can express observation, but it
+        does not express ownership. A collection of
+        <c>std::unique_ptr&lt;Base&gt;</c> can own derived objects while preserving
+        virtual dispatch.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_polymorphic_unique_ptr">
+        <title>A collection of polymorphic owners</title>
+        <listing xml:id="listing_chapter14_polymorphic_unique_ptr">
+            <title>Owning different shapes through a base class</title>
+            <program xml:id="program_chapter14_polymorphic_unique_ptr"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Shape2D {
+public:
+    virtual ~Shape2D() = default;
+    virtual double calculate_area() const = 0;
+};
+
+class Circle : public Shape2D {
+private:
+    double radius;
+
+public:
+    Circle(double starting_radius)
+        : radius{starting_radius} {
+    }
+
+    double calculate_area() const override {
+        return 3.14159 * radius * radius;
+    }
+};
+
+class Rectangle : public Shape2D {
+private:
+    double width;
+    double height;
+
+public:
+    Rectangle(double starting_width, double starting_height)
+        : width{starting_width}, height{starting_height} {
+    }
+
+    double calculate_area() const override {
+        return width * height;
+    }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Shape2D>> shapes;
+    shapes.push_back(std::make_unique<Circle>(2.0));
+    shapes.push_back(std::make_unique<Rectangle>(4.0, 3.0));
+
+    for (const auto& shape : shapes) {
+        std::cout << shape->calculate_area() << '\n';
+    }
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            Each smart pointer owns one derived object, while the vector stores
+            base-class smart pointers. The virtual function selects the correct
+            derived implementation. When the vector is destroyed, each
+            <c>unique_ptr</c> destroys its object through the base pointer.
+        </p>
+        <p>
+            The collection avoids object slicing because it stores pointers rather
+            than base-class objects by value. Each element still refers to its
+            complete derived object, so a call through <c>Shape2D</c> can reach
+            the appropriate override. The smart pointer adds ownership to the
+            polymorphic design without changing virtual dispatch.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_virtual_destructor_requirement">
+        <title>Why the base destructor must be virtual</title>
+        <p>
+            A polymorphic base class should normally declare a virtual destructor.
+            Without one, destroying a derived object through a base-class pointer
+            can fail to run the derived destructor correctly. The declaration
+            <c>virtual ~Shape2D() = default;</c> makes destruction polymorphic.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_unique_ptr_polymorphic_guidance">
+        <title>Guidance for polymorphic ownership</title>
+        <ul>
+            <li><p>Use <c>std::unique_ptr&lt;Base&gt;</c> when one collection owns the derived objects.</p></li>
+            <li><p>Use <c>std::shared_ptr&lt;Base&gt;</c> only when several independent owners must keep the objects alive.</p></li>
+            <li><p>Use a reference or raw pointer for a temporary non-owning view.</p></li>
+            <li><p>Make the base destructor virtual when objects are destroyed through base pointers.</p></li>
+        </ul>
+        <p>
+            This pattern is particularly useful when a collection creates objects
+            of several derived types at different times. The collection owns the
+            objects, while client code can work with the stable base interface.
+            If the collection should not own them, use references or non-owning
+            pointers instead.
+        </p>
+        <interactive xml:id="interactive_chapter14_polymorphic_unique_ptr"
+                     iframe="https://pythontutor.com/iframe-embed.html#code=%23include%20%3Ciostream%3E%0A%23include%20%3Cmemory%3E%0A%23include%20%3Cvector%3E%0A%0Aclass%20Shape%20%7B%0Apublic%3A%0A%20%20%20%20virtual%20void%20report%28%29%20const%20%7B%0A%20%20%20%20%20%20%20%20std%3A%3Acout%20%3C%3C%20%22shape%5Cn%22%3B%0A%20%20%20%20%7D%0A%20%20%20%20virtual%20~Shape%28%29%20%3D%20default%3B%0A%7D%3B%0A%0Aclass%20Circle%20%3A%20public%20Shape%20%7B%0Apublic%3A%0A%20%20%20%20void%20report%28%29%20const%20override%20%7B%0A%20%20%20%20%20%20%20%20std%3A%3Acout%20%3C%3C%20%22circle%5Cn%22%3B%0A%20%20%20%20%7D%0A%7D%3B%0A%0Aint%20main%28%29%20%7B%0A%20%20%20%20std%3A%3Avector%3Cstd%3A%3Aunique_ptr%3CShape%3E%3E%20shapes%3B%0A%20%20%20%20shapes.push_back%28std%3A%3Amake_unique%3CCircle%3E%28%29%29%3B%0A%20%20%20%20shapes%5B0%5D-%3Ereport%28%29%3B%0A%20%20%20%20return%200%3B%0A%7D&amp;codeDivHeight=360&amp;codeDivWidth=420&amp;cppShowMemAddrs=true&amp;curInstr=0&amp;origin=opt-frontend.js&amp;py=cpp_g%2B%2B9.3.0"
+                     width="100%"
+                     aspect="16:10">
+        </interactive>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_polymorphic_smart_pointers">
+        <title>Exercises</title>
+        <exercise label="chapter14_polymorphic_mc">
+            <statement><p>Why is <c>std::unique_ptr&lt;Shape2D&gt;</c> useful in a shape collection?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It removes the need for virtual functions.</p></statement><feedback><p>Virtual dispatch is still needed for derived behavior.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It owns derived shape objects while allowing virtual dispatch through the base type.</p></statement><feedback><p>The pointer expresses ownership and the base interface supports polymorphism.</p></feedback></choice>
+                <choice><statement><p>It copies every derived object into a base object.</p></statement><feedback><p>Smart pointers avoid object slicing.</p></feedback></choice>
+                <choice><statement><p>It makes every shape object share ownership.</p></statement><feedback><p><c>unique_ptr</c> expresses exclusive ownership.</p></feedback></choice>
+                <choice><statement><p>It removes the need for a virtual destructor.</p></statement><feedback><p>Deletion through a base pointer still requires a virtual destructor.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_polymorphic_multiple">
+            <statement><p>Select all correct requirements for polymorphic smart-pointer ownership.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The base class should have a virtual destructor.</p></statement><feedback><p>Deletion through a base pointer must destroy the derived object correctly.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A vector can store <c>std::unique_ptr&lt;Base&gt;</c> values.</p></statement><feedback><p>Each pointer can own a different derived object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Virtual member functions preserve dynamic dispatch.</p></statement><feedback><p>The derived implementation is selected through the base interface.</p></feedback></choice>
+                <choice><statement><p>All polymorphic objects must be copied into the base class.</p></statement><feedback><p>Copying into a base object can cause slicing.</p></feedback></choice>
+                <choice><statement><p>A raw pointer in the vector automatically owns every derived object.</p></statement><feedback><p>Ownership must be represented by a smart pointer or another explicit design.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_polymorphic_second_mc">
+            <statement><p>Why should a polymorphic base class usually have a virtual destructor?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>To make every derived class a template</p></statement><feedback><p>Destructors and templates are separate concepts.</p></feedback></choice>
+                <choice correct="yes"><statement><p>To ensure derived cleanup occurs when deletion uses a base pointer</p></statement><feedback><p>Polymorphic destruction must reach the derived destructor.</p></feedback></choice>
+                <choice><statement><p>To allow a vector to store integers</p></statement><feedback><p>The issue concerns object destruction through a base interface.</p></feedback></choice>
+                <choice><statement><p>To prevent all inheritance</p></statement><feedback><p>A virtual destructor supports safe polymorphic use.</p></feedback></choice>
+                <choice><statement><p>To make smart pointers unnecessary</p></statement><feedback><p>Smart pointers and virtual destructors serve different roles.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_polymorphic_lifetime_multiple">
+            <statement><p>Select all statements that describe the shape collection correctly.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The vector owns its smart-pointer elements.</p></statement><feedback><p>Destroying the vector destroys the <c>unique_ptr</c> elements.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Each <c>unique_ptr</c> owns one complete derived object.</p></statement><feedback><p>The derived object is not sliced into a base object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The virtual function call can select a derived override.</p></statement><feedback><p>The base interface supports dynamic dispatch.</p></feedback></choice>
+                <choice><statement><p>The vector must call <c>delete</c> for every element manually.</p></statement><feedback><p>The smart pointers perform cleanup automatically.</p></feedback></choice>
+                <choice><statement><p>Every shape must have exactly the same concrete type.</p></statement><feedback><p>Polymorphism permits different derived types.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_polymorphic_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to add an owned derived object to a polymorphic collection.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>std::vector&lt;std::unique_ptr&lt;Shape2D&gt;&gt; shapes;</cline></block>
+                <block order="2"><cline>shapes.push_back(std::make_unique&lt;Circle&gt;(2.0));</cline></block>
+                <block order="3"><cline>for (const auto&amp; shape : shapes) {</cline></block>
+                <block order="4"><cline>    std::cout &lt;&lt; shape-&gt;calculate_area() &lt;&lt; '\n';</cline></block>
+                <block order="5"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>delete shapes;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

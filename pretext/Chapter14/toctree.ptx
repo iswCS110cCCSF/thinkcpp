@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <chapter xmlns:xi="http://www.w3.org/2001/XInclude"
-         xml:lang="en-US"
-         xml:id="classes">
-  <title>Classes</title>
-  <xi:include href='./private-data-and-classes.ptx'/>
-  <xi:include href='./what-is-a-class.ptx'/>
-  <xi:include href='./complex-numbers.ptx'/>
-  <xi:include href='./accessor-functions.ptx'/>
-  <xi:include href='./output.ptx'/>
-  <xi:include href='./a-function-on-complex-numbers.ptx'/>
-  <xi:include href='./another-function-on-complex-numbers.ptx'/>
-  <xi:include href='./invariants.ptx'/>
-  <xi:include href='./preconditions.ptx'/>
-  <xi:include href='./private-functions.ptx'/>
-  <xi:include href='./glossary.ptx'/>
-  <xi:include href='./exercises.ptx'/>
-  <xi:include href='./mixed-up-code.ptx'/>
-  <xi:include href='./coding-practice.ptx'/>
+         xml:id="chapter14_pointers_dynamic_memory_part2"
+         xml:lang="en-US">
+    <title>Pointers and Dynamic Memory, Part 2</title>
+
+    <xi:include href="./14-1-ownership-and-object-lifetime.ptx"/>
+    <xi:include href="./14-2-raii-resource-acquisition-is-initialization.ptx"/>
+    <xi:include href="./14-3-unique-ptr-exclusive-ownership.ptx"/>
+    <xi:include href="./14-4-moving-ownership.ptx"/>
+    <xi:include href="./14-5-dynamic-arrays-and-smart-pointers.ptx"/>
+    <xi:include href="./14-6-shared-ptr-shared-ownership.ptx"/>
+    <xi:include href="./14-7-non-owning-pointers-and-references.ptx"/>
+    <xi:include href="./14-8-weak-ptr-and-ownership-cycles.ptx"/>
+    <xi:include href="./14-9-smart-pointers-with-polymorphic-objects.ptx"/>
+    <xi:include href="./14-10-complete-resource-managing-application.ptx"/>
+    <xi:include href="./glossary.ptx"/>
+    <xi:include href="./exercises.ptx"/>
+    <xi:include href="./mixed-up-code.ptx"/>
+    <xi:include href="./coding-practice.ptx"/>
 </chapter>

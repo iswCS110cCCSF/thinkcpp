@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_ownership_and_object_lifetime">
+    <title>Ownership and Object Lifetime</title>
+
+    <p>
+        Chapter 9 introduced pointers that store addresses and dynamic objects
+        created with <c>new</c>. This chapter focuses on a related question:
+        <q>Who is responsible for releasing a dynamically allocated object?</q>
+        That responsibility is called <term>ownership</term>.
+    </p>
+
+    <p>
+        The address stored in a pointer does not answer that question. Two
+        pointers may contain the same address, but only one of them should be
+        responsible for releasing the object. Good C++ designs make ownership
+        visible in the type or in a clearly documented interface.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_pointer_ownership">
+        <title>A pointer does not automatically own its target</title>
+        <p>
+            A raw pointer can point to an object without owning it. A raw pointer
+            can also own a dynamically allocated object, but C++ does not record
+            that ownership automatically. When a raw pointer owns memory created
+            with <c>new</c>, the program must eventually release that memory with
+            the matching form of <c>delete</c>.
+        </p>
+
+        <listing xml:id="listing_chapter14_raw_ownership">
+            <title>Manual ownership with a raw pointer</title>
+            <program xml:id="program_chapter14_raw_ownership"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+int main() {
+    int* score_pointer = new int{95};
+
+    std::cout << *score_pointer << '\n';
+
+    delete score_pointer;
+    score_pointer = nullptr;
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+
+        <p>
+            The pointer owns the dynamically allocated integer only by convention.
+            The call to <c>delete</c> releases the object, and assigning
+            <c>nullptr</c> prevents the pointer from continuing to hold the
+            address of the released object.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_ownership_failures">
+        <title>Problems caused by unclear ownership</title>
+        <table xml:id="table_chapter14_ownership_failures">
+            <title>Common raw-pointer ownership problems</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="28%"/>
+                <col width="37%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Problem</p></cell>
+                    <cell><p>What happens</p></cell>
+                    <cell><p>Typical prevention</p></cell>
+                </row>
+                <row>
+                    <cell><p>Memory leak</p></cell>
+                    <cell><p>Allocated memory is never released.</p></cell>
+                    <cell><p>Give ownership to an RAII object.</p></cell>
+                </row>
+                <row>
+                    <cell><p>Double deletion</p></cell>
+                    <cell><p>The same object is released more than once.</p></cell>
+                    <cell><p>Give one clear owner to each resource.</p></cell>
+                </row>
+                <row>
+                    <cell><p>Dangling pointer</p></cell>
+                    <cell><p>A pointer is used after its target has been destroyed.</p></cell>
+                    <cell><p>Ensure observers do not outlive their targets.</p></cell>
+                </row>
+            </tabular>
+        </table>
+        <p>
+            A reliable design distinguishes an <term>owning pointer</term>, which
+            is responsible for a resource's lifetime, from a
+            <term>non-owning pointer</term>, which merely observes an object owned
+            elsewhere. The standard smart-pointer classes introduced in this
+            chapter make that distinction visible in the type system.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_observing_existing_objects">
+        <title>Observing an object without owning it</title>
+        <program xml:id="program_chapter14_non_owning_pointer"
+                 language="cpp" interactive="yes" line-numbers="yes">
+            <code><![CDATA[
+#include <iostream>
+
+void print_score(const int* score_pointer) {
+    if (score_pointer != nullptr) {
+        std::cout << *score_pointer << '\n';
+    }
+}
+
+int main() {
+    int score{95};
+    print_score(&score);
+    return 0;
+}
+                ]]></code>
+        </program>
+        <p>
+            The function receives a non-owning pointer. It may inspect the integer,
+            but it must not call <c>delete</c> because the integer belongs to
+            <c>main()</c> and has automatic storage duration.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_ownership_design_rule">
+        <title>A practical ownership rule</title>
+        <p>
+            Before writing <c>new</c>, identify the object that should own the
+            result. If no object needs a dynamically allocated lifetime, prefer an
+            ordinary local object. If one object should own the result, use
+            <c>std::unique_ptr</c>. Use shared ownership only when more than one
+            independent owner truly needs to control the lifetime.
+        </p>
+        <p>
+            This decision separates two ideas that beginners often combine:
+            <term>access</term> describes how code reaches an object, while
+            <term>ownership</term> describes who keeps that object alive and
+            releases it. A raw pointer or reference can provide access without
+            ownership.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_ownership">
+        <title>Exercises</title>
+        <exercise label="chapter14_ownership_mc">
+            <statement><p>What does ownership mean in dynamic memory management?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The pointer contains a valid address.</p></statement><feedback><p>An address alone does not identify responsibility.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The program or object is responsible for the resource's lifetime.</p></statement><feedback><p>An owner must ensure that the resource is eventually released.</p></feedback></choice>
+                <choice><statement><p>The object is always stored on the stack.</p></statement><feedback><p>Ownership can apply to dynamically allocated resources.</p></feedback></choice>
+                <choice><statement><p>The pointer cannot be null.</p></statement><feedback><p>Nullability and ownership are different concepts.</p></feedback></choice>
+                <choice><statement><p>The pointer's variable name determines ownership.</p></statement><feedback><p>Ownership comes from the program's design and resource-management type, not from a variable name.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_ownership_multiple">
+            <statement><p>Select all common problems caused by unclear raw-pointer ownership.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Memory leaks</p></statement><feedback><p>Memory can remain allocated without a responsible cleanup operation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Double deletion</p></statement><feedback><p>Multiple apparent owners may release the same object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Dangling pointers</p></statement><feedback><p>An observer may outlive the object it points to.</p></feedback></choice>
+                <choice><statement><p>Automatic conversion of every pointer into a reference</p></statement><feedback><p>Pointer and reference rules are distinct.</p></feedback></choice>
+                <choice><statement><p>Automatic extension of every object's lifetime</p></statement><feedback><p>Unclear ownership does not make objects live longer.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_ownership_second_mc">
+            <statement><p>Which statement correctly describes a non-owning raw pointer?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It must always be followed by <c>delete</c>.</p></statement><feedback><p>Only an owner is responsible for deletion.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can access an object whose lifetime is managed elsewhere.</p></statement><feedback><p>Non-owning pointers provide access without responsibility for lifetime.</p></feedback></choice>
+                <choice><statement><p>It automatically extends the target's lifetime.</p></statement><feedback><p>A raw pointer does not manage lifetime.</p></feedback></choice>
+                <choice><statement><p>It can never contain <c>nullptr</c>.</p></statement><feedback><p>Raw pointers may represent no target with <c>nullptr</c>.</p></feedback></choice>
+                <choice><statement><p>It always stores a copy of the target object.</p></statement><feedback><p>A pointer stores an address, not an object copy.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_ownership_second_multiple">
+            <statement><p>Select all practices that make ownership clearer.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Give one clear owner responsibility for each resource.</p></statement><feedback><p>Clear ownership helps prevent leaks and double deletion.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Use an RAII type when an object should manage a resource.</p></statement><feedback><p>RAII connects cleanup to object lifetime.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Document when a function receives or transfers ownership.</p></statement><feedback><p>Ownership should be visible in the interface or its documentation.</p></feedback></choice>
+                <choice><statement><p>Let every pointer call <c>delete</c> just to be safe.</p></statement><feedback><p>Deleting without ownership can cause undefined behavior.</p></feedback></choice>
+                <choice><statement><p>Use the pointer's variable name as the only ownership record.</p></statement><feedback><p>Names alone do not enforce ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_ownership_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to release a raw pointer safely and then clear it.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>delete score_pointer;</cline></block>
+                <block order="2"><cline>score_pointer = nullptr;</cline></block>
+                <block order="1" correct="no"><cline>delete &amp;score_pointer;</cline></block>
+                <block order="2" correct="no"><cline>score_pointer = 0;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

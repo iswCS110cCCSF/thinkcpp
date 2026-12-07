@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_templates_and_header_files">
+    <title>Templates and Header Files</title>
+
+    <p>
+        Ordinary functions can be declared in a header file and defined in one
+        implementation file. Function and class template definitions usually need
+        to be visible wherever the compiler instantiates them. For that reason,
+        template declarations and definitions are commonly placed together in a
+        header file.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_template_header_pattern">
+        <title>A template header pattern</title>
+        <listing xml:id="listing_chapter15_template_header_pattern">
+            <title>A template definition that could be placed in a header</title>
+            <program xml:id="program_chapter15_template_header_pattern"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+// In a real project, this template definition could be
+// placed in a header file such as math_tools.hpp.
+template <typename T>
+T calculate_square(T value) {
+    return value * value;
+}
+
+int main() {
+    std::cout << calculate_square(6) << '\n';
+    std::cout << calculate_square(2.5) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            If the compiler sees a call such as
+            <c>calculate_square&lt;double&gt;(2.5)</c> in another source file, it
+            needs to see the template definition in order to instantiate the
+            function. A header file makes that definition available through an
+            <c>#include</c> directive.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_header_guards_templates">
+        <title>Header guards still matter</title>
+        <p>
+            A template header can be included by several source files. Header
+            guards prevent the same header contents from being processed twice in
+            one translation unit.
+        </p>
+        <listing xml:id="listing_chapter15_template_header_guard">
+            <title>A traditional header guard</title>
+            <program xml:id="program_chapter15_template_header_guard"
+                     language="cpp" line-numbers="yes">
+                <code><![CDATA[
+#ifndef MATH_TOOLS_HPP
+#define MATH_TOOLS_HPP
+
+template <typename T>
+T calculate_square(T value) {
+    return value * value;
+}
+
+#endif
+                ]]></code>
+            </program>
+        </listing>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_cpp_files">
+        <title>Why templates are different from ordinary functions</title>
+        <p>
+            A compiler can compile an ordinary function from its declaration and
+            link it with one definition elsewhere. A template is a recipe from
+            which a type-specific function or class must be generated. The
+            definition of that recipe generally must be available at the point of
+            instantiation.
+        </p>
+        <p>
+            Advanced C++ programs can use explicit instantiation to separate some
+            template definitions, but ordinary introductory code should keep a
+            template definition in its header or source file included by the user
+            of the template.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_template_headers">
+        <title>Exercises</title>
+        <exercise label="chapter15_header_mc">
+            <statement><p>Why is a template definition usually placed in a header file?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Header files run before the operating system.</p></statement><feedback><p>The issue concerns compiler instantiation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The compiler needs to see the definition when it generates a specialization.</p></statement><feedback><p>The definition is a recipe for type-specific code.</p></feedback></choice>
+                <choice><statement><p>Templates cannot be compiled.</p></statement><feedback><p>Templates are compiled after instantiation.</p></feedback></choice>
+                <choice><statement><p>Header files automatically allocate heap memory.</p></statement><feedback><p>Headers provide declarations and definitions to source files.</p></feedback></choice>
+                <choice><statement><p>Header guards instantiate every template immediately.</p></statement><feedback><p>Header guards prevent repeated inclusion; they do not control instantiation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_header_multiple">
+            <statement><p>Select all true statements about template headers.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A header can contain a template definition.</p></statement><feedback><p>This makes the definition visible to instantiating source files.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Header guards prevent repeated inclusion in one translation unit.</p></statement><feedback><p>Guards protect the contents from duplicate processing.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A template can be instantiated in more than one source file.</p></statement><feedback><p>The same visible template pattern can generate specializations.</p></feedback></choice>
+                <choice><statement><p>Templates must always be defined in one hidden binary file.</p></statement><feedback><p>The definition generally needs to be visible.</p></feedback></choice>
+                <choice><statement><p>Header guards replace the need for a template definition.</p></statement><feedback><p>Guards prevent duplicate inclusion but do not provide the template body.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_header_second_mc">
+            <statement><p>Why are template definitions commonly placed in header files?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Header files are executed before source files.</p></statement><feedback><p>Headers are processed by the compiler as part of a translation unit.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Source files that instantiate the template need to see its definition.</p></statement><feedback><p>The compiler needs the pattern to generate a specialization.</p></feedback></choice>
+                <choice><statement><p>Header files automatically create one shared runtime object.</p></statement><feedback><p>Headers provide declarations and definitions, not automatic shared objects.</p></feedback></choice>
+                <choice><statement><p>Templates cannot be defined in source files.</p></statement><feedback><p>They can be explicitly instantiated or used in the same source file.</p></feedback></choice>
+                <choice><statement><p>Header guards perform template deduction.</p></statement><feedback><p>Guards prevent repeated inclusion; they do not deduce types.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_header_second_multiple">
+            <statement><p>Select all accurate statements about template header organization.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A header guard can prevent duplicate inclusion in one translation unit.</p></statement><feedback><p>Guards protect against repeated textual inclusion.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A template definition generally needs to be visible where it is instantiated.</p></statement><feedback><p>The compiler uses the definition to generate code.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A template declaration and definition can be organized together in a header.</p></statement><feedback><p>This is a common organization for templates.</p></feedback></choice>
+                <choice><statement><p>A header guard makes a template a runtime polymorphic object.</p></statement><feedback><p>Header guards and runtime polymorphism solve different problems.</p></feedback></choice>
+                <choice><statement><p>Putting a definition in a header removes all linker rules.</p></statement><feedback><p>Header organization does not remove all definition and linkage rules.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_header_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks for a guarded template header.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>#ifndef MATH_TOOLS_HPP</cline></block>
+                <block order="2"><cline>#define MATH_TOOLS_HPP</cline></block>
+                <block order="3"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="4"><cline>T calculate_square(T value) { return value * value; }</cline></block>
+                <block order="5"><cline>#endif</cline></block>
+                <block order="1" correct="no"><cline>#include MATH_TOOLS_HPP</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

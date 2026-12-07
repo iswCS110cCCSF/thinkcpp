@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_why_templates_exist">
+    <title>Why Templates Exist</title>
+
+    <p>
+        A program often performs the same operation on different types. For
+        example, finding the larger value of two integers and finding the larger
+        value of two doubles require the same algorithm. A template lets the
+        programmer describe that algorithm once and allow the compiler to create
+        type-specific versions when needed.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_repeated_type_logic">
+        <title>Repeating an algorithm for several types</title>
+        <listing xml:id="listing_chapter15_repeated_type_logic">
+            <title>Two functions with the same algorithm</title>
+            <program xml:id="program_chapter15_repeated_type_logic"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+int choose_larger_int(int first, int second) {
+    if (first > second) {
+        return first;
+    }
+    return second;
+}
+
+double choose_larger_double(double first, double second) {
+    if (first > second) {
+        return first;
+    }
+    return second;
+}
+
+int main() {
+    std::cout << choose_larger_int(8, 12) << '\n';
+    std::cout << choose_larger_double(4.5, 3.2) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The two functions differ only in the type name. Templates remove this
+            duplication while preserving type checking. The compiler still creates
+            code that works with a particular type; the programmer does not give
+            up compile-time type safety.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_generic_programming">
+        <title>Generic programming</title>
+        <p>
+            <term>Generic programming</term> designs algorithms and data
+            structures in terms of the operations they need rather than one fixed
+            data type. A function template can work with any type that supports
+            the operations used in its body.
+        </p>
+        <table xml:id="table_chapter15_template_vocabulary">
+            <title>Template vocabulary</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="30%"/>
+                <col width="35%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Term</p></cell>
+                    <cell><p>Meaning</p></cell>
+                    <cell><p>Example</p></cell>
+                </row>
+                <row><cell><p>Template</p></cell><cell><p>A pattern for generating type-specific code.</p></cell><cell><p><c>template&lt;typename T&gt;</c></p></cell></row>
+                <row><cell><p>Template parameter</p></cell><cell><p>A placeholder supplied by the user or compiler.</p></cell><cell><p><c>T</c></p></cell></row>
+                <row><cell><p>Instantiation</p></cell><cell><p>A generated version for a particular type or value.</p></cell><cell><p><c>choose_larger&lt;int&gt;</c></p></cell></row>
+                <row><cell><p>Generic algorithm</p></cell><cell><p>An algorithm expressed independently of one fixed type.</p></cell><cell><p>Choosing the larger value</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_library_templates">
+        <title>Templates already used in the standard library</title>
+        <p>
+            Earlier chapters used template classes without defining templates:
+            <c>std::vector&lt;int&gt;</c>, <c>std::array&lt;double, 5&gt;</c>,
+            <c>std::unique_ptr&lt;Shape2D&gt;</c>, and
+            <c>std::shared_ptr&lt;int&gt;</c>. Chapter 15 explains how such generic
+            library components are designed. Using a template class and defining
+            a template class are related but different skills.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_why_templates">
+        <title>Exercises</title>
+        <exercise label="chapter15_templates_mc">
+            <statement><p>What problem do templates primarily solve?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>They remove all compile-time type checking.</p></statement><feedback><p>Templates preserve compile-time type checking.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They reduce repeated type-specific implementations of the same algorithm.</p></statement><feedback><p>A template expresses a reusable pattern.</p></feedback></choice>
+                <choice><statement><p>They make every value a string.</p></statement><feedback><p>Templates can work with many different types.</p></feedback></choice>
+                <choice><statement><p>They replace all classes with functions.</p></statement><feedback><p>Both functions and classes can be templates.</p></feedback></choice>
+                <choice><statement><p>They postpone every error until the program runs.</p></statement><feedback><p>Template requirements are checked during compilation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_templates_multiple">
+            <statement><p>Select all examples of template-based standard-library types.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p><c>std::vector&lt;int&gt;</c></p></statement><feedback><p><c>std::vector</c> is a class template.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::array&lt;double, 5&gt;</c></p></statement><feedback><p><c>std::array</c> has type and size template parameters.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::unique_ptr&lt;Shape2D&gt;</c></p></statement><feedback><p><c>unique_ptr</c> is a class template.</p></feedback></choice>
+                <choice><statement><p>A variable named <c>total</c></p></statement><feedback><p>A variable is not automatically a template.</p></feedback></choice>
+                <choice><statement><p>A non-template function named <c>report_total()</c></p></statement><feedback><p>A function is a template only when it has a template declaration.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_templates_second_mc">
+            <statement><p>What does a template provide to the compiler?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>A fixed runtime object shared by every type</p></statement><feedback><p>A template is a compile-time pattern.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A pattern from which type-specific code can be generated</p></statement><feedback><p>The compiler uses the pattern during instantiation.</p></feedback></choice>
+                <choice><statement><p>A replacement for every function call</p></statement><feedback><p>Templates generate code only when their specializations are used.</p></feedback></choice>
+                <choice><statement><p>A way to avoid all type checking</p></statement><feedback><p>Templates preserve compile-time checking.</p></feedback></choice>
+                <choice><statement><p>A file format for storing generic data</p></statement><feedback><p>Templates describe C++ code, not file formats.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_templates_second_multiple">
+            <statement><p>Select all advantages of generic programming with templates.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It can reduce repeated type-specific code.</p></statement><feedback><p>One template can express a reusable algorithm.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can preserve type checking for each used type.</p></statement><feedback><p>Instantiation checks operations for the selected type.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can support user-defined types that meet the required operations.</p></statement><feedback><p>Templates depend on supported operations rather than a fixed inheritance hierarchy.</p></feedback></choice>
+                <choice><statement><p>It guarantees that every type supports every operation.</p></statement><feedback><p>A type must still meet the template's requirements.</p></feedback></choice>
+                <choice><statement><p>It moves all errors from compilation to runtime.</p></statement><feedback><p>Many template errors are diagnosed during compilation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_templates_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks for the beginning of a function template.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="2"><cline>T choose_larger(T first, T second) {</cline></block>
+                <block order="3"><cline>    return first &gt; second ? first : second;</cline></block>
+                <block order="4"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>template &lt;int T&gt;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_weak_ptr_and_ownership_cycles">
+    <title><c>std::weak_ptr</c> and Ownership Cycles</title>
+
+    <p>
+        Shared ownership can create a cycle. If object A owns object B through a
+        <c>std::shared_ptr</c> and object B owns object A through another
+        <c>std::shared_ptr</c>, neither reference count can reach zero. The
+        objects remain allocated even after the rest of the program releases
+        them.
+    </p>
+
+    <p>
+        The usual solution is to make one relationship non-owning. A
+        <c>std::weak_ptr</c> observes the same control block as a
+        <c>shared_ptr</c>, but it does not keep the object alive. This is useful
+        for parent links, caches, and notification lists where an observer needs
+        to find an object without determining how long that object survives.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_shared_cycle">
+        <title>How a cycle prevents destruction</title>
+        <listing xml:id="listing_chapter14_shared_cycle">
+            <title>Two shared owners can keep each other alive</title>
+            <program xml:id="program_chapter14_shared_cycle"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <memory>
+
+struct Node {
+    std::shared_ptr<Node> next;
+    std::shared_ptr<Node> previous;
+};
+
+int main() {
+    auto first = std::make_shared<Node>();
+    auto second = std::make_shared<Node>();
+
+    first->next = second;
+    second->previous = first;
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            At the end of <c>main()</c>, the local pointers are destroyed, but
+            <c>first</c> and <c>second</c> still own each other. Their reference
+            counts do not become zero, so their destructors are not reached.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_weak_ptr_observer">
+        <title>A weak pointer observes without owning</title>
+        <p>
+            A <c>std::weak_ptr</c> observes an object managed by
+            <c>std::shared_ptr</c> without increasing the ownership count. To use
+            the object, call <c>lock()</c>. The result is a temporary
+            <c>shared_ptr</c>; it is empty if the object has already been
+            destroyed.
+        </p>
+        <listing xml:id="listing_chapter14_weak_ptr_cycle_fix">
+            <title>Breaking the cycle with <c>weak_ptr</c></title>
+            <program xml:id="program_chapter14_weak_ptr_cycle_fix"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+struct Node {
+    int value{};
+    std::shared_ptr<Node> next;
+    std::weak_ptr<Node> previous;
+};
+
+int main() {
+    auto first = std::make_shared<Node>();
+    auto second = std::make_shared<Node>();
+    first->value = 1;
+    second->value = 2;
+
+    first->next = second;
+    second->previous = first;
+
+    if (auto previous = second->previous.lock()) {
+        std::cout << previous->value << '\n';
+    }
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The backward link is an observation rather than an owner. When the
+            local owning pointers leave scope, the objects can be destroyed.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_weak_ptr_use">
+        <title>Use <c>weak_ptr</c> when ownership is not required</title>
+        <p>
+            A weak pointer is useful for caches, parent links, observers, and
+            other relationships in which one object needs to find another object
+            but should not keep that object alive. A successful call to
+            <c>lock()</c> temporarily establishes ownership while the returned
+            <c>shared_ptr</c> remains in scope.
+        </p>
+        <p>
+            The call to <c>lock()</c> is a safety boundary. The object may have
+            disappeared between the time the weak pointer was stored and the time
+            it is used, so the returned shared pointer must be tested before
+            dereferencing it.
+        </p>
+        <interactive xml:id="interactive_chapter14_weak_ptr"
+                     iframe="https://pythontutor.com/iframe-embed.html#code=%23include%20%3Ciostream%3E%0A%23include%20%3Cmemory%3E%0A%0Aint%20main%28%29%20%7B%0A%20%20%20%20auto%20owner%20%3D%20std%3A%3Amake_shared%3Cint%3E%2842%29%3B%0A%20%20%20%20std%3A%3Aweak_ptr%3Cint%3E%20observer%20%3D%20owner%3B%0A%20%20%20%20if%20%28auto%20locked%20%3D%20observer.lock%28%29%29%20%7B%0A%20%20%20%20%20%20%20%20std%3A%3Acout%20%3C%3C%20%2Alocked%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20%7D%0A%20%20%20%20owner.reset%28%29%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20observer.expired%28%29%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20return%200%3B%0A%7D&amp;codeDivHeight=360&amp;codeDivWidth=420&amp;cppShowMemAddrs=true&amp;curInstr=0&amp;origin=opt-frontend.js&amp;py=cpp_g%2B%2B9.3.0"
+                     width="100%"
+                     aspect="16:10">
+        </interactive>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_weak_ptr">
+        <title>Exercises</title>
+        <exercise label="chapter14_weak_mc">
+            <statement><p>Why can a pair of <c>shared_ptr</c> links create a memory leak?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Shared pointers cannot be destroyed.</p></statement><feedback><p>They are destroyed normally when their scopes end.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Each object keeps the other object's reference count above zero.</p></statement><feedback><p>The ownership cycle prevents the last owner from disappearing.</p></feedback></choice>
+                <choice><statement><p>Weak pointers always allocate more objects.</p></statement><feedback><p>The issue is shared ownership, not allocation by weak pointers.</p></feedback></choice>
+                <choice><statement><p>Raw pointers automatically delete both objects.</p></statement><feedback><p>Raw pointers do not manage lifetime automatically.</p></feedback></choice>
+                <choice><statement><p>A cycle makes the reference counts zero immediately.</p></statement><feedback><p>Each owning link keeps the other object's count above zero.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_weak_multiple">
+            <statement><p>Select all true statements about <c>std::weak_ptr</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It does not increase the shared ownership count.</p></statement><feedback><p>It observes without owning.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>lock()</c> returns a temporary <c>shared_ptr</c>.</p></statement><feedback><p>The result must be tested before use.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can help break ownership cycles.</p></statement><feedback><p>Replacing one owning link with an observing link prevents a cycle.</p></feedback></choice>
+                <choice><statement><p>It can always be dereferenced directly.</p></statement><feedback><p>Use <c>lock()</c> before accessing the object.</p></feedback></choice>
+                <choice><statement><p>It keeps its target alive even after all shared owners disappear.</p></statement><feedback><p>A weak pointer does not contribute to shared ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_weak_second_mc">
+            <statement><p>What should a program do before using an object observed by a <c>weak_ptr</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Dereference the weak pointer directly.</p></statement><feedback><p><c>weak_ptr</c> has no direct dereference operation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Call <c>lock()</c> and test the returned <c>shared_ptr</c>.</p></statement><feedback><p>The object may have been destroyed.</p></feedback></choice>
+                <choice><statement><p>Call <c>delete</c> on the weak pointer.</p></statement><feedback><p>A weak pointer does not own the object.</p></feedback></choice>
+                <choice><statement><p>Copy the weak pointer into a raw owning pointer.</p></statement><feedback><p>Copying does not establish ownership.</p></feedback></choice>
+                <choice><statement><p>Reset every shared pointer in the program.</p></statement><feedback><p>Other owners may still be needed.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_weak_second_multiple">
+            <statement><p>Select all suitable uses for <c>std::weak_ptr</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A parent link that should not keep a child alive</p></statement><feedback><p>The link observes without owning.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A cache that should not prevent an object from being destroyed</p></statement><feedback><p>Weak observation allows expired entries.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Breaking a cycle of shared ownership</p></statement><feedback><p>Replacing one owning edge with a weak edge can break the cycle.</p></feedback></choice>
+                <choice><statement><p>Replacing every owning pointer in a program</p></statement><feedback><p>Weak pointers do not keep objects alive.</p></feedback></choice>
+                <choice><statement><p>Directly accessing an object without checking whether it exists</p></statement><feedback><p>Use <c>lock()</c> and test its result.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_weak_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to use a weak pointer safely.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>if (auto owner = observer.lock()) {</cline></block>
+                <block order="2"><cline>    std::cout &lt;&lt; *owner &lt;&lt; '\n';</cline></block>
+                <block order="3"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>std::cout &lt;&lt; *observer &lt;&lt; '\n';</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

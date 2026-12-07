@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_moving_ownership">
+    <title>Moving Ownership</title>
+
+    <p>
+        A <c>std::unique_ptr</c> cannot be copied, but its ownership can be
+        transferred. A move transfers the managed object's ownership from one
+        <c>unique_ptr</c> to another. The standard library function
+        <c>std::move()</c> expresses that transfer and is declared in
+        <c>&lt;utility&gt;</c>.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_unique_ptr_move">
+        <title>Transferring exclusive ownership</title>
+        <listing xml:id="listing_chapter14_move_unique_ptr">
+            <title>Moving an owned object to another pointer</title>
+            <program xml:id="program_chapter14_move_unique_ptr"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+#include <utility>
+
+int main() {
+    auto first_pointer = std::make_unique<int>(42);
+    auto second_pointer = std::move(first_pointer);
+
+    std::cout << (first_pointer == nullptr) << '\n';
+    std::cout << *second_pointer << '\n';
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            After the move, <c>second_pointer</c> owns the integer and
+            <c>first_pointer</c> is empty. The object itself was not copied;
+            ownership of the object was transferred.
+        </p>
+        <p>
+            A move is useful because a dynamically allocated object can remain in
+            the same dynamic storage while the ownership handle changes. The
+            program transfers responsibility, not the integer's value and not
+            necessarily the object's address. This is why moving a
+            <c>unique_ptr</c> is inexpensive even when the owned object is large.
+        </p>
+        <p>
+            The source remains a valid smart-pointer object after the move, but
+            its state is usually empty. Testing it against <c>nullptr</c> is safe;
+            dereferencing it is not safe unless it has since been assigned a new
+            object.
+        </p>
+        <interactive xml:id="interactive_chapter14_move_unique_ptr"
+                     iframe="https://pythontutor.com/iframe-embed.html#code=%23include%20%3Ciostream%3E%0A%23include%20%3Cmemory%3E%0A%23include%20%3Cutility%3E%0A%0Aint%20main%28%29%20%7B%0A%20%20%20%20auto%20first_pointer%20%3D%20std%3A%3Amake_unique%3Cint%3E%2842%29%3B%0A%20%20%20%20auto%20second_pointer%20%3D%20std%3A%3Amove%28first_pointer%29%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20static_cast%3Cbool%3E%28first_pointer%29%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20%2Asecond_pointer%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20return%200%3B%0A%7D&amp;codeDivHeight=360&amp;codeDivWidth=420&amp;cppShowMemAddrs=true&amp;curInstr=0&amp;origin=opt-frontend.js&amp;py=cpp_g%2B%2B9.3.0"
+                     width="100%"
+                     aspect="16:10">
+        </interactive>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_move_function_parameters">
+        <title>Moving ownership into and out of functions</title>
+        <p>
+            A function that takes a <c>unique_ptr</c> by value is accepting
+            ownership. The caller must move its pointer into the function. A
+            function can also return a <c>unique_ptr</c>; the returned value
+            transfers ownership to the caller.
+        </p>
+        <listing xml:id="listing_chapter14_move_function_ownership">
+            <title>A function can receive and return ownership</title>
+            <program xml:id="program_chapter14_move_function_ownership"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+void print_and_release(std::unique_ptr<int> value_pointer) {
+    std::cout << *value_pointer << '\n';
+}
+
+std::unique_ptr<int> create_value_pointer() {
+    return std::make_unique<int>(84);
+}
+
+int main() {
+    auto first_pointer = create_value_pointer();
+    print_and_release(std::move(first_pointer));
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The function named <c>print_and_release()</c> becomes the owner of
+            the pointer passed to it. When the function ends, its parameter is
+            destroyed and the integer is released. In contrast,
+            <c>create_value_pointer()</c> returns ownership to its caller.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_moved_from_unique_ptr">
+        <title>Using a moved-from pointer</title>
+        <p>
+            A moved-from <c>unique_ptr</c> remains a valid object, but it normally
+            contains <c>nullptr</c>. It can be tested, assigned a new owner, or
+            reset. The program must not dereference it until it owns another
+            object.
+        </p>
+        <p>
+            <c>std::move()</c> does not move bytes by itself. It marks an object as
+            eligible for a move operation. The destination type decides how the
+            ownership transfer is performed.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_moving_ownership">
+        <title>Exercises</title>
+        <exercise label="chapter14_move_mc">
+            <statement><p>What happens after <c>second = std::move(first)</c> when both are unique pointers?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Both pointers own independent copies.</p></statement><feedback><p>Unique pointers cannot copy their owned object.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>second</c> owns the object and <c>first</c> is normally empty.</p></statement><feedback><p>The operation transfers exclusive ownership.</p></feedback></choice>
+                <choice><statement><p>The object is deleted immediately.</p></statement><feedback><p>A move transfers ownership rather than deleting the object.</p></feedback></choice>
+                <choice><statement><p><c>first</c> becomes a shared pointer.</p></statement><feedback><p>The pointer type does not change during a move.</p></feedback></choice>
+                <choice><statement><p>The destination receives a copy while the source remains the owner.</p></statement><feedback><p>A move transfers ownership instead of creating a second owner.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_move_multiple">
+            <statement><p>Select all correct statements about moving a <c>unique_ptr</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The destination becomes the owner.</p></statement><feedback><p>Ownership is transferred to the destination.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The source must not be dereferenced unless it owns another object.</p></statement><feedback><p>A moved-from unique pointer is normally empty.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A function returning a unique pointer can transfer ownership to its caller.</p></statement><feedback><p>Return values support ownership transfer.</p></feedback></choice>
+                <choice><statement><p>Moving creates a second owner.</p></statement><feedback><p>That would violate exclusive ownership.</p></feedback></choice>
+                <choice><statement><p>The source should always be dereferenced after the move.</p></statement><feedback><p>A moved-from unique pointer is normally empty.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_move_second_mc">
+            <statement><p>What is the usual state of a <c>unique_ptr</c> after its ownership is moved away?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It owns a second copy of the object.</p></statement><feedback><p>Moving does not create a second owner.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It remains valid but is normally empty.</p></statement><feedback><p>A moved-from smart pointer can be tested and reused but should not be dereferenced without an object.</p></feedback></choice>
+                <choice><statement><p>It automatically becomes a <c>shared_ptr</c>.</p></statement><feedback><p>The pointer's type does not change.</p></feedback></choice>
+                <choice><statement><p>It becomes a raw pointer.</p></statement><feedback><p>A move preserves the smart-pointer type.</p></feedback></choice>
+                <choice><statement><p>It always deletes the managed object.</p></statement><feedback><p>Moving transfers ownership rather than deleting the object.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_move_second_multiple">
+            <statement><p>Select all operations that can transfer <c>unique_ptr</c> ownership.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Move assignment</p></statement><feedback><p>Move assignment transfers ownership to an existing pointer.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Returning a <c>unique_ptr</c> from a function</p></statement><feedback><p>The returned value can transfer ownership to the caller.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Passing a <c>unique_ptr</c> by value with <c>std::move</c></p></statement><feedback><p>The function receives ownership.</p></feedback></choice>
+                <choice><statement><p>Copy assignment</p></statement><feedback><p>Unique pointers cannot be copied.</p></feedback></choice>
+                <choice><statement><p>Copying the raw address returned by <c>get()</c></p></statement><feedback><p>A raw address does not transfer smart-pointer ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_move_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to transfer ownership.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>auto first_pointer = std::make_unique&lt;int&gt;(42);</cline></block>
+                <block order="2"><cline>auto second_pointer = std::move(first_pointer);</cline></block>
+                <block order="3"><cline>std::cout &lt;&lt; *second_pointer &lt;&lt; '\n';</cline></block>
+                <block order="1" correct="no"><cline>auto second_pointer = first_pointer;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

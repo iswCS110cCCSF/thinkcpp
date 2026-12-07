@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<exercises xml:id="chapter15_coding_practice">
+    <title>Chapter 15 Coding Practice</title>
+    <exercise xml:id="chapter15_coding_function_template">
+        <title>Build a Function Template</title>
+        <statement><p>Write a function template named <c>report_larger()</c> that accepts two values of the same type and returns the larger value. Test it with <c>int</c>, <c>double</c>, and <c>std::string</c>. Explain which operation the type must support.</p></statement>
+    </exercise>
+    <exercise xml:id="chapter15_coding_class_template">
+        <title>Build a Class Template</title>
+        <statement><p>Define a class template named <c>Pair</c> with two type parameters. Store one value of each type, initialize both through a constructor, and provide <c>get_first()</c> and <c>get_second()</c> member functions.</p></statement>
+    </exercise>
+    <exercise xml:id="chapter15_coding_generic_adt">
+        <title>Build a Generic Stack ADT</title>
+        <statement><p>Define a class template named <c>Stack</c> that stores values in a private <c>std::vector&lt;T&gt;</c>. Provide <c>push()</c>, <c>pop()</c>, <c>is_empty()</c>, and <c>size()</c>. State and preserve the invariant that <c>pop()</c> is called only when the stack is not empty.</p></statement>
+    </exercise>
+</exercises>

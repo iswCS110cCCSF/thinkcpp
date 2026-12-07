@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_function_templates">
+    <title>Function Templates</title>
+
+    <p>
+        A function template begins with a template declaration. The declaration
+        introduces one or more template parameters, which act as placeholders for
+        types or values. The function body uses the parameter as if it were an
+        ordinary type name.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_function_template_syntax">
+        <title>Function-template syntax</title>
+        <listing xml:id="listing_chapter15_choose_larger_template">
+            <title>A function template for comparable values</title>
+            <program xml:id="program_chapter15_choose_larger_template"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+
+template <typename T>
+T choose_larger(T first, T second) {
+    if (first > second) {
+        return first;
+    }
+    return second;
+}
+
+int main() {
+    std::cout << choose_larger(8, 12) << '\n';
+    std::cout << choose_larger(4.5, 3.2) << '\n';
+    std::cout << choose_larger(
+        std::string{"maple"},
+        std::string{"oak"}
+    ) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The compiler generates an <c>int</c> version, a <c>double</c> version,
+            and a <c>std::string</c> version because those calls use different
+            types. Each type must support the greater-than operation used by the
+            function body.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_instantiation">
+        <title>Instantiation creates a usable function</title>
+        <p>
+            The template itself is a pattern, not one ordinary function that can
+            accept every possible type at run time. When the compiler sees a call,
+            it substitutes the deduced template arguments and checks the resulting
+            function. This process is called <term>template instantiation</term>.
+        </p>
+        <table xml:id="table_chapter15_function_template_process">
+            <title>From template to function call</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="25%"/>
+                <col width="40%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Stage</p></cell>
+                    <cell><p>Example</p></cell>
+                    <cell><p>What happens</p></cell>
+                </row>
+                <row><cell><p>Template definition</p></cell><cell><p><c>T choose_larger(T, T)</c></p></cell><cell><p>The compiler stores a reusable pattern.</p></cell></row>
+                <row><cell><p>Function call</p></cell><cell><p><c>choose_larger(8, 12)</c></p></cell><cell><p>The compiler deduces <c>T</c> as <c>int</c>.</p></cell></row>
+                <row><cell><p>Instantiation</p></cell><cell><p><c>choose_larger&lt;int&gt;</c></p></cell><cell><p>The compiler checks and generates the integer version.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_requirements">
+        <title>Operations required by a template</title>
+        <p>
+            A template does not automatically work with every type. The type must
+            support every operation used by the instantiated function. If a type
+            does not support <c>&gt;</c>, the compiler reports an error when the
+            program tries to instantiate <c>choose_larger()</c> for that type.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_function_templates">
+        <title>Exercises</title>
+        <exercise label="chapter15_function_template_mc">
+            <statement><p>What does <c>T</c> represent in <c>template&lt;typename T&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>A variable that always stores an integer</p></statement><feedback><p><c>T</c> is a template parameter.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A placeholder for a type supplied during instantiation</p></statement><feedback><p>The compiler replaces <c>T</c> with a specific type.</p></feedback></choice>
+                <choice><statement><p>The name of the executable file</p></statement><feedback><p>Template parameters describe generated code.</p></feedback></choice>
+                <choice><statement><p>A runtime input stream</p></statement><feedback><p>Template parameters are handled during compilation.</p></feedback></choice>
+                <choice><statement><p>A value that can change type while the program runs</p></statement><feedback><p><c>T</c> is replaced during template instantiation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_function_template_multiple">
+            <statement><p>Select all types that can work with <c>choose_larger()</c> as written.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p><c>int</c></p></statement><feedback><p>Integers support comparison with <c>&gt;</c>.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>double</c></p></statement><feedback><p>Floating-point values support comparison with <c>&gt;</c>.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::string</c></p></statement><feedback><p>Strings support lexicographical comparison.</p></feedback></choice>
+                <choice><statement><p>A class with no comparison operation</p></statement><feedback><p>The instantiated function needs the operation used in its body.</p></feedback></choice>
+                <choice><statement><p>A type that cannot be compared with <c>&gt;</c></p></statement><feedback><p>The function body requires the greater-than operation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_function_template_additional_multiple">
+            <statement><p>Select all statements that describe a function-template call correctly.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The compiler can deduce a template argument from a function argument.</p></statement><feedback><p>Function arguments often provide the information needed for deduction.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The resulting function must support every operation used in its body.</p></statement><feedback><p>Instantiation checks the requirements of the selected type.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Different calls can cause different specializations to be generated.</p></statement><feedback><p>Each used type can produce a corresponding function specialization.</p></feedback></choice>
+                <choice><statement><p>The template body is selected by user input while the program runs.</p></statement><feedback><p>Template selection occurs during compilation.</p></feedback></choice>
+                <choice><statement><p>Every possible type is instantiated even if the program never uses it.</p></statement><feedback><p>Instantiation is generally needed only for used specializations.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_function_template_second_mc">
+            <statement><p>What must be true for <c>choose_larger(first, second)</c> to be instantiated?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Both arguments must be pointers.</p></statement><feedback><p>The template is not limited to pointers.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The selected type must support the greater-than operation.</p></statement><feedback><p>The function body uses <c>&gt;</c>.</p></feedback></choice>
+                <choice><statement><p>The arguments must always be strings.</p></statement><feedback><p>The function can work with several comparable types.</p></feedback></choice>
+                <choice><statement><p>The function must receive input from <c>std::cin</c>.</p></statement><feedback><p>Template instantiation does not require keyboard input.</p></feedback></choice>
+                <choice><statement><p>The type must inherit from a common base class.</p></statement><feedback><p>Templates use required operations, not necessarily inheritance.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_function_template_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to define a function template that returns the first value.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="2"><cline>T return_first(T first, T second) {</cline></block>
+                <block order="3"><cline>    return first;</cline></block>
+                <block order="4"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>typename template &lt;T&gt;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

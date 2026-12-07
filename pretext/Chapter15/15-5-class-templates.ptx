@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_class_templates">
+    <title>Class Templates</title>
+
+    <p>
+        A class template describes a family of related classes. The template
+        parameter can determine the type of a data member, constructor parameter,
+        or member-function return value. Each specialization is a distinct class
+        type.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_box_class_template">
+        <title>A simple class template</title>
+        <listing xml:id="listing_chapter15_box_class_template">
+            <title>A box that stores one value of any supported type</title>
+            <program xml:id="program_chapter15_box_class_template"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+
+template <typename T>
+class Box {
+private:
+    T value;
+
+public:
+    Box(const T& starting_value)
+        : value{starting_value} {
+    }
+
+    const T& get_value() const {
+        return value;
+    }
+};
+
+int main() {
+    Box<int> integer_box{42};
+    Box<std::string> string_box{"ready"};
+
+    std::cout << integer_box.get_value() << '\n';
+    std::cout << string_box.get_value() << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            <c>Box&lt;int&gt;</c> and <c>Box&lt;std::string&gt;</c> are different
+            class types generated from the same class-template pattern. The
+            member function must work with the operations supported by the chosen
+            type.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_multiple_class_parameters">
+        <title>Multiple class-template parameters</title>
+        <listing xml:id="listing_chapter15_pair_class_template">
+            <title>A pair that stores two potentially different types</title>
+            <program xml:id="program_chapter15_pair_class_template"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+
+template <typename First, typename Second>
+class Pair {
+private:
+    First first;
+    Second second;
+
+public:
+    Pair(const First& starting_first,
+         const Second& starting_second)
+        : first{starting_first}, second{starting_second} {
+    }
+
+    const First& get_first() const {
+        return first;
+    }
+
+    const Second& get_second() const {
+        return second;
+    }
+};
+
+int main() {
+    Pair<std::string, int> student{"Maya", 20};
+    std::cout << student.get_first() << '\n';
+    std::cout << student.get_second() << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_class_template_interface">
+        <title>Designing the public interface</title>
+        <p>
+            A class template should still protect its data and present a clear
+            public interface. The template parameter does not remove the need for
+            invariants, const-correctness, constructors, or meaningful member
+            functions. Generic classes should communicate what operations their
+            stored types must support.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_class_templates">
+        <title>Exercises</title>
+        <exercise label="chapter15_class_template_mc">
+            <statement><p>What is <c>Box&lt;int&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>A runtime conversion of every value to an integer</p></statement><feedback><p>The notation names a class-template specialization.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A class generated from <c>Box</c> with <c>int</c> as its type argument</p></statement><feedback><p>The template parameter becomes <c>int</c>.</p></feedback></choice>
+                <choice><statement><p>A pointer to the class template</p></statement><feedback><p>Angle brackets supply template arguments.</p></feedback></choice>
+                <choice><statement><p>A function overload</p></statement><feedback><p>This is a class-template specialization.</p></feedback></choice>
+                <choice><statement><p>A runtime container that can change its element type</p></statement><feedback><p>The type argument selects a class at compile time.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_class_template_multiple">
+            <statement><p>Select all true statements about class templates.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A class template can have multiple type parameters.</p></statement><feedback><p><c>Pair&lt;First, Second&gt;</c> has two.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Each specialization is a distinct class type.</p></statement><feedback><p><c>Box&lt;int&gt;</c> and <c>Box&lt;double&gt;</c> are different types.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Member functions can use the template parameters.</p></statement><feedback><p>They determine members, parameters, and return values.</p></feedback></choice>
+                <choice><statement><p>A class template is always instantiated for every C++ type.</p></statement><feedback><p>Instantiation occurs when a specialization is needed.</p></feedback></choice>
+                <choice><statement><p>All specializations must have identical data members.</p></statement><feedback><p>A specialization can use its template arguments in its design.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_class_template_second_mc">
+            <statement><p>What is the relationship between <c>Box&lt;int&gt;</c> and <c>Box&lt;std::string&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>They are two variables of exactly the same concrete type.</p></statement><feedback><p>Different template arguments produce different specializations.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They are distinct class-template specializations generated from one pattern.</p></statement><feedback><p>The template parameter changes the resulting class type.</p></feedback></choice>
+                <choice><statement><p>One is a function and the other is a class.</p></statement><feedback><p>Both are class-template specializations.</p></feedback></choice>
+                <choice><statement><p>They must store values in the same representation.</p></statement><feedback><p>The stored type can change the representation.</p></feedback></choice>
+                <choice><statement><p>They are automatically related by inheritance.</p></statement><feedback><p>Template specializations are not automatically base and derived classes.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_class_template_second_multiple">
+            <statement><p>Select all good design practices for a class template.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Protect representation with private data when appropriate.</p></statement><feedback><p>Generic types still need encapsulation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Document operations required of the template argument.</p></statement><feedback><p>Users need to know what the stored type must support.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Provide a clear public interface.</p></statement><feedback><p>A template does not remove the need for good class design.</p></feedback></choice>
+                <choice><statement><p>Expose every member publicly to simplify every specialization.</p></statement><feedback><p>Public data can weaken invariants.</p></feedback></choice>
+                <choice><statement><p>Assume every possible type supports every operation.</p></statement><feedback><p>Requirements should be stated and checked.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_class_template_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to create a class-template object.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="2"><cline>class Box {</cline></block>
+                <block order="3"><cline>    T value;</cline></block>
+                <block order="4"><cline>};</cline></block>
+                <block order="5"><cline>Box&lt;int&gt; integer_box{42};</cline></block>
+                <block order="1" correct="no"><cline>class Box&lt;int&gt; {</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

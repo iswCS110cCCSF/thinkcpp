@@ -1,0 +1,538 @@
+<?xml version="1.0"?>
+<exercises xml:id="chapter14_multiple-choice-exercises">
+  <title>Multiple Choice Exercises</title>
+  <exercise label="mce_14_1">
+    <statement>
+      <p>What is one use of data encapsulation?</p>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>To wrap up a sequence of code in a function.</p>
+        </statement>
+        <feedback><p>
+          This is one use of functional encapsulation, not data encapsulation.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>To hide implementation details from users or programmers that don't need to know them.</p>
+        </statement>
+        <feedback><p>
+          Data encapsulation is the separation of the implementation of data from the interface
+            of a structure.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>To keep all data in a container like a vector.</p>
+        </statement>
+        <feedback><p>
+          This is not related to encapsulation.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>To make all data public and accessible to everyone.</p>
+        </statement>
+        <feedback><p>
+          Data encapsulation is based on the idea that each structure should prevent
+            unrestricted access to internal representation.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_2">
+    <statement>
+      <p>Which of the following are accessor functions?</p>
+      <program line-numbers="yes">
+        <code><![CDATA[
+struct Student {
+private:
+  int id;
+public:
+ std::string name;
+  int year;
+
+  int getID() { return id; }
+  int setID(int i) { id = i; }
+  void printInfo() { std::cout << "Student: " << name << ", " << year; }
+};
+]]></code>
+      </program>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>
+            <c>Student()</c>
+          </p>
+        </statement>
+        <feedback><p>
+          This is the <c>Student</c> constructor.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>
+            <c>getID()</c>
+          </p>
+        </statement>
+        <feedback><p>
+          This is a <q>getter</q> function, which is an accessor function since it accesses and
+            returns a private member variable.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>
+            <c>setID()</c>
+          </p>
+        </statement>
+        <feedback><p>
+          This is a <q>setter</q> function, which is an accessor function since it accesses and
+            modifies a private member variable.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>
+            <c>printInfo()</c>
+          </p>
+        </statement>
+        <feedback><p>
+          This function does not access a private member variable.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_3">
+    <statement>
+      <p>Which of the following are true?</p>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>By default, <c>struct</c> member variables are private.</p>
+        </statement>
+        <feedback><p>
+          By default, <c>struct</c> member variables are public. This is the main difference between a <c>class</c>
+            and a <c>struct</c>.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>By default, <c>class</c> member variables are private.</p>
+        </statement>
+        <feedback><p>
+          This is different from a <c>struct</c>, whose member variables default to be public.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>Private member variables can be accessed within the class.</p>
+        </statement>
+        <feedback><p>
+          Private member variables are private to things outside of the class.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>Public member variables can be accessed within the class.</p>
+        </statement>
+        <feedback><p>
+          Public member variables can be accessed anywhere, including within the class.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_4">
+    <statement>
+      <p>What should replace the question marks in the code below? Use accessor functions.</p>
+      <program line-numbers="yes">
+        <code>
+class rightTriangle {
+  int base;
+  int height;
+
+  public:
+    int getBase() { return base; }
+    int getHeight() { return height; }
+    double calculateHypotenuse() {
+      ???
+    }
+};
+</code>
+      </program>
+    </statement>
+    <choices>
+      <choice correct="yes">
+        <statement>
+          <p>
+            <c>return sqrt(pow(getBase, 2) + pow(getHeight, 2));</c>
+          </p>
+        </statement>
+        <feedback><p>
+          We use the Pythagorean Theorem and <c>getBase</c> and <c>getHeight</c> to calculate and return the
+            hypotenuse.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>
+            <c>return pow(getBase, 2) + pow(getHeight, 2);</c>
+          </p>
+        </statement>
+        <feedback><p>
+          Use the Pythagorean Theorem!
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>
+            <c>return sqrt(pow(base, 2) + pow(height, 2));</c>
+          </p>
+        </statement>
+        <feedback><p>
+          Although this would work, we want to use accessor functions.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>
+            <c><![CDATA[cout << sqrt(pow(getBase, 2) + pow(getHeight, 2));]]></c>
+          </p>
+        </statement>
+        <feedback><p>
+          Take a look at the return type of <c>calculateHypotenuse</c>.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_5">
+    <statement>
+      <p>What is wrong with the code below?</p>
+      <program line-numbers="yes">
+        <code><![CDATA[
+class Plane {
+  int flightNumber;
+ std::string model;
+ std::string origin;
+ std::string destination;
+
+  public:
+    void printInfo() {
+      std::cout << "Flight " << flightNumber << " (" << model
+           << ") from " << origin << " to " << destination << std::endl ;
+    }
+};
+
+int main() {
+  Plane p;
+  p.flightNumber = 1846;
+  p.model = "Boeing 787";
+  p.origin = "Los Angeles";
+  p.destination = "Detroit";
+  p.printInfo();
+}
+]]></code>
+      </program>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>The <c>Plane</c> class is missing the keyword <c>private:</c>.</p>
+        </statement>
+        <feedback><p>
+          By default, <c>class</c> member variables are private, so we don't need to explicitly write <c>private:</c>
+            .
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p><c>printInfo</c> cannot access <c>Plane</c>'s private member variables.</p>
+        </statement>
+        <feedback><p>
+          The private member variables of <c>Plane</c> are only inaccessible to those outside of the
+            class.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>We cannot assign the private member variables of <c>p</c> in <c>main</c>.</p>
+        </statement>
+        <feedback><p>
+          We are trying to access the private member variables of a <c>Plane</c> object outside of the <c>Plane</c>
+            class.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>We cannot call <c>printInfo</c> in <c>main</c>.</p>
+        </statement>
+        <feedback><p>
+          <c>printInfo</c> is a public member function, so we are allowed to call it in <c>main</c>.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_6">
+    <statement>
+      <p>What is the output of the code below?</p>
+      <program line-numbers="yes">
+        <code><![CDATA[
+class Temp {
+private:
+  double fahrenheit;
+  double celsius;
+  bool is_fahrenheit;
+  bool is_celsius;
+
+public:
+  double getFahrenheit() { return fahrenheit; }
+  double getCelsius() { return celsius; }
+  void setFahrenheit(double f) { fahrenheit = f; is_fahrenheit = true; is_celsius = false; }
+  void setCelsius(double c) { celsius = c; is_celsius = true; is_fahrenheit = false; }
+  void printTemp() {
+    if (is_fahrenheit) {
+      std::cout << "It is " << getFahrenheit() << " degrees Fahrenheit" << std::endl ;
+    }
+    else {
+      std::cout << "It is " << getCelsius() << " degrees Celsius" << std::endl ;
+    }
+  }
+};
+
+int main() {
+  Temp t;
+  t.setFahrenheit (125);
+  t.setCelsius (30);
+  t.printTemp();
+}
+]]></code>
+      </program>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>It is 125 degrees Fahrenheit</p>
+        </statement>
+        <feedback><p>
+          Since we called <c>setCelsius</c> last, <c>is_celsius</c> is <c>true</c> and <c>is_fahrenheit</c> is false.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>It is 30 degrees Fahrenheit</p>
+        </statement>
+        <feedback><p>
+          Since we called <c>setCelsius</c> last, <c>is_celsius</c> is <c>true</c> and <c>is_fahrenheit</c> is false.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>It is 125 degrees Celsius</p>
+        </statement>
+        <feedback><p>
+          What was the value that we set <c>celsius</c> equal to?
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>It is 30 degrees Celsius</p>
+        </statement>
+        <feedback><p>
+          Since we called <c>setCelsius</c> last, we print out 30 degrees Celsius.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_7">
+    <statement>
+      <p>Which of the following are true about invariants?</p>
+    </statement>
+    <choices>
+      <choice correct="yes">
+        <statement>
+          <p>Data encapsulation helps enforce invariants by preventing unrestricted access to
+            private member variables.</p>
+        </statement>
+        <feedback><p>
+          By limiting access to private member variables, data encapsulation can control what
+            values these variables can take on.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>If an invariant is true at the start of a function, it can be false at the end.</p>
+        </statement>
+        <feedback><p>
+          If an invariant is true at the start of a function, it must also be true at the end.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>An invariant cannot be false in the middle of a function, even if it is true at the
+            start and the end.</p>
+        </statement>
+        <feedback><p>
+          An invariant can be false in the middle of a function, and it is sometimes unavoidable.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>Maintaining invariants can reduce the number of bugs in a program.</p>
+        </statement>
+        <feedback><p>
+          By maintaining invariants, you can guarantee that all values are what they should be.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_8">
+    <statement>
+      <p>Take a look at the class definition of <c>Date</c>. What are some invariants we must maintain?</p>
+      <program line-numbers="yes">
+        <code>
+class Date {
+private:
+  int day;
+  int month;
+  int year;
+  bool is_birthday;
+ std::string message;
+
+public:
+  Date(int hour, int d, int m, int y, bool b, string m) {
+    day = d;
+    month = m;
+    year = y;
+    is_birthday = b;
+    message = m;
+  }
+};
+</code>
+      </program>
+    </statement>
+    <choices>
+      <choice correct="yes">
+        <statement>
+          <p><c>day</c> must be between 1 and 31.</p>
+        </statement>
+        <feedback><p>
+          There is a maximum of 31 possible days in a month.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p><c>month</c> must be between 1 and 12.</p>
+        </statement>
+        <feedback><p>
+          There are 12 months in a year.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p><c>is_birthday</c> must be <c>true</c> or <c>false</c>.</p>
+        </statement>
+        <feedback><p>
+          This isn't an invariant since <c>is_birthday</c> being a <c>bool</c> isn't really a condition.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p><c>year</c> must be greater than 2000.</p>
+        </statement>
+        <feedback><p>
+          <c>year</c> can be less than 2000, so this isn't a correct invariant to maintain.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_9">
+    <statement>
+      <p>Take a look at the function below. What are its preconditions and postconditions?</p>
+      <program line-numbers="yes">
+        <code>
+int calculateRectangleArea(int length, int width) {
+  return length * width;
+}
+</code>
+      </program>
+    </statement>
+    <choices>
+      <choice correct="yes">
+        <statement>
+          <p>Precondition: <c>length</c> and <c>width</c> must both be positive.</p>
+        </statement>
+        <feedback><p>
+          A rectangle can't have negative dimensions, or dimensions of 0.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>Precondition: <c>length</c> must be greater than <c>width</c>.</p>
+        </statement>
+        <feedback><p>
+          A rectangle can be wider than it is long.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>Postcondition: <c>calculateRectangleArea</c> must return a positive number.</p>
+        </statement>
+        <feedback><p>
+          Since <c>length</c> and <c>width</c> must both be positive, their product muast also be positive.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>Postcondition: <c>calculateRectangleArea</c> must return a nonnegative number.</p>
+        </statement>
+        <feedback><p>
+          <c>calculateRectangleArea</c> cannot return 0, which is a nonnegative number but not a valid area.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+  <exercise label="mce_14_10">
+    <statement>
+      <p>What are private functions and what do they do?</p>
+    </statement>
+    <choices>
+      <choice>
+        <statement>
+          <p>Functions that return the type <c>private</c>.</p>
+        </statement>
+        <feedback><p>
+          There is no return type of <c>private</c>.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>Functions that are used to retrieve and modify private member variables.</p>
+        </statement>
+        <feedback><p>
+          These are called accessor functions, not private functions.
+        </p></feedback>
+      </choice>
+      <choice>
+        <statement>
+          <p>Functions written outside of a class that accesses a class's private member variables.</p>
+        </statement>
+        <feedback><p>
+          No function outside of a class can access that class's private member variables.
+        </p></feedback>
+      </choice>
+      <choice correct="yes">
+        <statement>
+          <p>Functions that are declared private which cannot be invoked by client programs.</p>
+        </statement>
+        <feedback><p>
+          We would make functions private if we wanted to restrict their usage outside of the
+            class.
+        </p></feedback>
+      </choice>
+    </choices>
+  </exercise>
+</exercises>

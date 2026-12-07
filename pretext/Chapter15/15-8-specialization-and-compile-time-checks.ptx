@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_specialization_and_compile_time_checks">
+    <title>Specialization and Compile-Time Checks</title>
+
+    <p>
+        A primary template describes the general case. Sometimes a particular
+        type needs different behavior. A template specialization provides a
+        selected implementation for that type. C++17 also provides
+        <c>static_assert</c>, which lets a template reject an unsuitable type
+        during compilation with a programmer-chosen message.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_full_specialization">
+        <title>Full specialization</title>
+        <listing xml:id="listing_chapter15_full_specialization">
+            <title>A specialized template for one type</title>
+            <program xml:id="program_chapter15_full_specialization"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+
+template <typename T>
+void print_value(const T& value) {
+    std::cout << "Value: " << value << '\n';
+}
+
+template <>
+void print_value<std::string>(const std::string& value) {
+    std::cout << "Text: " << value << '\n';
+}
+
+int main() {
+    print_value(42);
+    print_value(std::string{"ready"});
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The primary template handles general types. The specialized definition
+            is selected when the template argument is exactly
+            <c>std::string</c>. Specialization should be used carefully; a good
+            primary template is usually preferable to many special cases.
+        </p>
+        <p>
+            The syntax <c>template &lt;&gt;</c> explicitly marks this definition
+            as a <term>full specialization</term>. The empty angle brackets mean
+            that the definition introduces no new template parameters: it
+            supplies the complete implementation for one particular argument.
+            In this example, <c>print_value&lt;std::string&gt;</c> identifies the
+            specialization being defined.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_static_assert">
+        <title>Checking requirements with <c>static_assert</c></title>
+        <listing xml:id="listing_chapter15_static_assert">
+            <title>A compile-time requirement for a template type</title>
+            <program xml:id="program_chapter15_static_assert"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <type_traits>
+
+template <typename T>
+T double_value(T value) {
+    static_assert(
+        std::is_arithmetic_v<T>,
+        "double_value requires an arithmetic type"
+    );
+    return value + value;
+}
+
+int main() {
+    std::cout << double_value(6) << '\n';
+    std::cout << double_value(2.5) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The condition in <c>static_assert</c> is checked during compilation.
+            If a programmer tries to instantiate the function with a type that is
+            not arithmetic, the compiler reports the supplied message rather than
+            producing a less direct error inside the function body.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_specialization_guidance">
+        <title>Specialization is not ordinary overloading</title>
+        <p>
+            A function overload is another function that participates in overload
+            resolution. A full template specialization supplies a different body
+            for one already-declared template specialization. Students should
+            first prefer a clear primary template or an ordinary overload and use
+            specialization only when a type genuinely requires different generic
+            behavior.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_specialization">
+        <title>Exercises</title>
+        <exercise label="chapter15_specialization_mc">
+            <statement><p>What does a full template specialization provide?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>A new run-time type parameter</p></statement><feedback><p>Specialization selects a compile-time implementation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A selected implementation for a particular template argument</p></statement><feedback><p>The primary template handles the general case.</p></feedback></choice>
+                <choice><statement><p>A way to remove all type checking</p></statement><feedback><p>Specialization remains compile-time checked.</p></feedback></choice>
+                <choice><statement><p>A replacement for every overload</p></statement><feedback><p>Overloading and specialization are different mechanisms.</p></feedback></choice>
+                <choice><statement><p>A runtime branch selected by user input</p></statement><feedback><p>Specialization is selected during compilation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_specialization_multiple">
+            <statement><p>Select all true statements about <c>static_assert</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It checks a condition during compilation.</p></statement><feedback><p>It is not a run-time test.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can provide a clearer message for an invalid template use.</p></statement><feedback><p>The programmer supplies a diagnostic message.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can be used to document a template requirement.</p></statement><feedback><p>The assertion makes the requirement visible in code.</p></feedback></choice>
+                <choice><statement><p>It repairs an invalid object while the program runs.</p></statement><feedback><p>It prevents successful compilation instead.</p></feedback></choice>
+                <choice><statement><p>It changes a failed assertion into a runtime warning.</p></statement><feedback><p><c>static_assert</c> can stop compilation when its condition is false.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_specialization_second_mc">
+            <statement><p>What is the purpose of <c>static_assert</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>To test a condition only after the program starts</p></statement><feedback><p><c>static_assert</c> is evaluated during compilation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>To require a compile-time condition and produce a diagnostic if it is false</p></statement><feedback><p>It documents and checks a compile-time requirement.</p></feedback></choice>
+                <choice><statement><p>To allocate a static object on the heap</p></statement><feedback><p>Assertion and storage allocation are different concepts.</p></feedback></choice>
+                <choice><statement><p>To select a random specialization</p></statement><feedback><p>Specialization selection is deterministic.</p></feedback></choice>
+                <choice><statement><p>To replace every runtime exception</p></statement><feedback><p><c>static_assert</c> does not handle runtime failures.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_specialization_second_multiple">
+            <statement><p>Select all reasons a programmer might use a specialization.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A particular type needs a different implementation.</p></statement><feedback><p>A specialization can replace the primary template for a selected type.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A special case should have a clearer behavior.</p></statement><feedback><p>Specialization can express type-specific behavior.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A compile-time requirement should be checked explicitly.</p></statement><feedback><p><c>static_assert</c> can state that requirement.</p></feedback></choice>
+                <choice><statement><p>The programmer wants to choose a type from user input.</p></statement><feedback><p>Template selection occurs during compilation.</p></feedback></choice>
+                <choice><statement><p>The programmer wants to avoid all type checking.</p></statement><feedback><p>Specialization remains type checked.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_specialization_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks for a compile-time arithmetic-type check.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>static_assert(</cline></block>
+                <block order="2"><cline>    std::is_arithmetic_v&lt;T&gt;,</cline></block>
+                <block order="3"><cline>    "T must be arithmetic"</cline></block>
+                <block order="4"><cline>);</cline></block>
+                <block order="1" correct="no"><cline>assert_at_runtime(std::is_arithmetic_v&lt;T&gt;);</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

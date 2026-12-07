@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_raii_resource_management">
+    <title>RAII: Resource Acquisition Is Initialization</title>
+
+    <p>
+        <term>RAII</term> stands for <q>Resource Acquisition Is Initialization.</q>
+        It is a C++ design pattern in which an object acquires a resource during
+        construction and releases that resource during destruction. Because a
+        local object's destructor runs when the object leaves scope, the object's
+        lifetime controls the resource's lifetime.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_raii_lifetime">
+        <title>Scope controls resource lifetime</title>
+        <p>
+            The resource does not have to be dynamic memory. An open file, a lock,
+            or another system resource can be managed by an RAII object. File
+            streams from Chapter 12 already use this pattern: the stream opens a
+            file and its destructor closes the file.
+        </p>
+
+        <listing xml:id="listing_chapter14_raii_file_stream">
+            <title>An output file stream follows RAII</title>
+            <program xml:id="program_chapter14_raii_file_stream"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <fstream>
+
+void write_message() {
+    std::ofstream output_file{"message.txt"};
+
+    if (output_file) {
+        output_file << "The file is managed by an RAII object.\n";
+    }
+}
+
+int main() {
+    write_message();
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+
+        <p>
+            When <c>write_message()</c> returns, <c>output_file</c> is destroyed
+            automatically and the file is closed. The function does not need a
+            separate cleanup path for normal return.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_raii_dynamic_memory">
+        <title>RAII prevents memory leaks</title>
+        <p>
+            A raw pointer does not release its target automatically. An RAII
+            object can own the target and release it in its destructor. The
+            standard smart pointers used later in this chapter are library
+            classes designed for exactly this purpose.
+        </p>
+
+        <table xml:id="table_chapter14_raii_steps">
+            <title>The RAII sequence</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="25%"/>
+                <col width="40%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Stage</p></cell>
+                    <cell><p>What happens</p></cell>
+                    <cell><p>Benefit</p></cell>
+                </row>
+                <row>
+                    <cell><p>Construction</p></cell>
+                    <cell><p>The object acquires a resource.</p></cell>
+                    <cell><p>The object begins in a usable state.</p></cell>
+                </row>
+                <row>
+                    <cell><p>Use</p></cell>
+                    <cell><p>The program uses the resource through the object.</p></cell>
+                    <cell><p>Ownership remains visible and local.</p></cell>
+                </row>
+                <row>
+                    <cell><p>Destruction</p></cell>
+                    <cell><p>The object's destructor releases the resource.</p></cell>
+                    <cell><p>Cleanup occurs automatically at scope exit.</p></cell>
+                </row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_raii_exceptions">
+        <title>RAII and failure</title>
+        <p>
+            RAII is particularly valuable when an operation reports failure or
+            throws an exception. Local RAII objects are still destroyed as the
+            program leaves the scope. This is why RAII is a foundation of
+            exception-safe C++ programs.
+        </p>
+        <p>
+            The goal is to acquire a resource only after construction succeeds
+            and to make the destructor responsible for releasing it. Code that
+            relies on a later manual cleanup statement is easier to break when
+            there are multiple return paths or exceptions.
+        </p>
+        <p>
+            RAII does not mean that an operation can never fail. Opening a file
+            can still fail, and allocating memory can still report failure. RAII
+            means that once an object has successfully acquired a resource, the
+            object's destruction performs the required cleanup even when control
+            leaves the scope in an unusual way.
+        </p>
+        <p>
+            This pattern also makes ownership local and visible. A reader can
+            inspect a function and see which object manages the resource instead
+            of searching for a distant cleanup statement.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_raii">
+        <title>Exercises</title>
+        <exercise label="chapter14_raii_mc">
+            <statement><p>What does RAII connect to a resource's lifetime?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The number of pointers in the program</p></statement><feedback><p>RAII is about object lifetime and resource ownership.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The resource's lifetime to the lifetime of an object</p></statement><feedback><p>Construction acquires and destruction releases the resource.</p></feedback></choice>
+                <choice><statement><p>The resource's lifetime to the program's source-code length</p></statement><feedback><p>Source length does not manage resources.</p></feedback></choice>
+                <choice><statement><p>Every resource to global storage</p></statement><feedback><p>RAII commonly uses local objects and scope.</p></feedback></choice>
+                <choice><statement><p>The resource's lifetime to the number of functions in the program</p></statement><feedback><p>RAII connects resources to object lifetime, not program size.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_raii_multiple">
+            <statement><p>Select all resources that can be managed with RAII objects.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Dynamically allocated memory</p></statement><feedback><p>Smart pointers apply RAII to memory.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Open files</p></statement><feedback><p>File streams close files during destruction.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Locks</p></statement><feedback><p>Lock-guard objects release locks when their scopes end.</p></feedback></choice>
+                <choice><statement><p>A variable name stored in the source code</p></statement><feedback><p>A source-code name is not a runtime resource.</p></feedback></choice>
+                <choice><statement><p>A comment in the source code</p></statement><feedback><p>Comments do not acquire or release runtime resources.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_raii_second_mc">
+            <statement><p>When does an RAII object's cleanup normally occur?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Only when the programmer writes a separate cleanup function</p></statement><feedback><p>RAII uses the object's destructor.</p></feedback></choice>
+                <choice correct="yes"><statement><p>When the object is destroyed, often as its scope ends</p></statement><feedback><p>Destruction releases the resource automatically.</p></feedback></choice>
+                <choice><statement><p>Only when the operating system shuts down</p></statement><feedback><p>RAII commonly performs cleanup at ordinary scope boundaries.</p></feedback></choice>
+                <choice><statement><p>When the object is copied</p></statement><feedback><p>Copying is not the normal cleanup event.</p></feedback></choice>
+                <choice><statement><p>Before the object is constructed</p></statement><feedback><p>Construction acquires; destruction releases.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_raii_second_multiple">
+            <statement><p>Select all reasons RAII helps make programs safer.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Cleanup occurs on ordinary scope exit.</p></statement><feedback><p>Destructors run when local objects leave scope.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Cleanup also occurs while an exception leaves a scope.</p></statement><feedback><p>Stack unwinding destroys local RAII objects.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Ownership is represented by an object with a destructor.</p></statement><feedback><p>The resource manager is visible in the program structure.</p></feedback></choice>
+                <choice><statement><p>RAII guarantees that opening every file succeeds.</p></statement><feedback><p>RAII manages cleanup; it does not guarantee external operations succeed.</p></feedback></choice>
+                <choice><statement><p>RAII eliminates the need to check operation results.</p></statement><feedback><p>Programs still need to handle failures.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_raii_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks so a file stream is created before it is used.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>std::ofstream output_file{"report.txt"};</cline></block>
+                <block order="2"><cline>if (output_file) {</cline></block>
+                <block order="3"><cline>    output_file &lt;&lt; "Ready\n";</cline></block>
+                <block order="4"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>output_file &lt;&lt; "Ready\n";</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

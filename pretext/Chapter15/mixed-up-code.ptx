@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<exercises xml:id="chapter15_mixed_up_code">
+    <title>Chapter 15 Mixed-Up Code Practice</title>
+    <exercise xml:id="chapter15_mixed_up_function_template" number="yes" adaptive="yes" indentation="show">
+        <statement><p>Arrange the blocks to define a function template that returns the larger value.</p></statement>
+        <blocks randomize="yes">
+            <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+            <block order="2"><cline>T choose_larger(T first, T second) {</cline></block>
+            <block order="3"><cline>    return first &gt; second ? first : second;</cline></block>
+            <block order="4"><cline>}</cline></block>
+            <block order="1" correct="no"><cline>typename template &lt;T&gt;</cline></block>
+        </blocks>
+    </exercise>
+    <exercise xml:id="chapter15_mixed_up_class_template" number="yes" adaptive="yes" indentation="show">
+        <statement><p>Arrange the blocks to declare a simple class template.</p></statement>
+        <blocks randomize="yes">
+            <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+            <block order="2"><cline>class Box {</cline></block>
+            <block order="3"><cline>private:</cline></block>
+            <block order="4"><cline>    T value;</cline></block>
+            <block order="5"><cline>};</cline></block>
+            <block order="3" correct="no"><cline>private T;</cline></block>
+        </blocks>
+    </exercise>
+    <exercise xml:id="chapter15_mixed_up_static_assert" number="yes" adaptive="yes" indentation="show">
+        <statement><p>Arrange the blocks to add an arithmetic-type requirement.</p></statement>
+        <blocks randomize="yes">
+            <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+            <block order="2"><cline>T double_value(T value) {</cline></block>
+            <block order="3"><cline>    static_assert(std::is_arithmetic_v&lt;T&gt;);</cline></block>
+            <block order="4"><cline>    return value + value;</cline></block>
+            <block order="5"><cline>}</cline></block>
+            <block order="3" correct="no"><cline>assert_runtime(std::is_arithmetic_v&lt;T&gt;);</cline></block>
+        </blocks>
+    </exercise>
+</exercises>

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_unique_ptr_exclusive_ownership">
+    <title>Exclusive Ownership with <c>std::unique_ptr</c></title>
+
+    <p>
+        <c>std::unique_ptr</c> is an RAII object that has exclusive ownership of
+        a dynamically allocated object. When the <c>unique_ptr</c> is destroyed,
+        it automatically releases the object it owns. The class is defined in
+        the <c>&lt;memory&gt;</c> header.
+    </p>
+
+    <p>
+        In the example below, <c>std::make_unique&lt;int&gt;(95)</c> creates the
+        integer in dynamic storage, commonly called the heap or free store. The
+        local variable <c>score_pointer</c> is a small automatic object that holds
+        the ownership handle. These are two different objects with two different
+        lifetimes: the local smart pointer is destroyed when its scope ends, and
+        that destruction releases the dynamically allocated integer.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_make_unique">
+        <title>Creating a unique owner</title>
+        <listing xml:id="listing_chapter14_make_unique">
+            <title>Creating and using a uniquely owned integer</title>
+            <program xml:id="program_chapter14_make_unique"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+int main() {
+    std::unique_ptr<int> score_pointer =
+        std::make_unique<int>(95);
+
+    std::cout << *score_pointer << '\n';
+    std::cout << score_pointer.get() << '\n';
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            <c>std::make_unique&lt;int&gt;(95)</c> creates an integer and returns a
+            <c>unique_ptr</c> that owns it. The dereference operator accesses the
+            integer, and <c>get()</c> returns a non-owning raw pointer to the same
+            object. Calling <c>get()</c> does not transfer ownership.
+        </p>
+        <p>
+            Prefer <c>make_unique()</c> to writing <c>new</c> directly. It combines
+            allocation and ownership construction in one expression, so the
+            program does not temporarily hold an unprotected owning raw pointer.
+            The pointer can be empty, so code should test it before dereferencing
+            it when a previous move or <c>reset()</c> may have removed its object.
+        </p>
+
+        <p>
+            The following visualization separates the local owner from the
+            dynamically allocated integer. Step through the program and notice
+            that the pointer variable and the owned object occupy different
+            storage locations.
+        </p>
+        <interactive xml:id="interactive_chapter14_make_unique"
+                     iframe="https://pythontutor.com/iframe-embed.html#code=%23include%20%3Ciostream%3E%0A%23include%20%3Cmemory%3E%0A%0Aint%20main%28%29%20%7B%0A%20%20%20%20std%3A%3Aunique_ptr%3Cint%3E%20score_pointer%20%3D%20std%3A%3Amake_unique%3Cint%3E%2895%29%3B%0A%20%20%20%20std%3A%3Acout%20%3C%3C%20%2Ascore_pointer%20%3C%3C%20%27%5Cn%27%3B%0A%20%20%20%20return%200%3B%0A%7D&amp;codeDivHeight=360&amp;codeDivWidth=420&amp;cppShowMemAddrs=true&amp;curInstr=0&amp;origin=opt-frontend.js&amp;py=cpp_g%2B%2B9.3.0"
+                     width="100%"
+                     aspect="16:10">
+        </interactive>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_unique_ptr_operations">
+        <title>Useful <c>unique_ptr</c> operations</title>
+        <table xml:id="table_chapter14_unique_ptr_operations">
+            <title>Common operations on a <c>std::unique_ptr</c></title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="32%"/>
+                <col width="68%"/>
+                <row header="yes">
+                    <cell><p>Operation</p></cell>
+                    <cell><p>Purpose</p></cell>
+                </row>
+                <row><cell><p><c>*pointer</c></p></cell><cell><p>Accesses the owned object.</p></cell></row>
+                <row><cell><p><c>pointer-&gt;member</c></p></cell><cell><p>Accesses a member of an owned class or structure object.</p></cell></row>
+                <row><cell><p><c>pointer.get()</c></p></cell><cell><p>Returns a non-owning raw pointer without changing ownership.</p></cell></row>
+                <row><cell><p><c>pointer.reset()</c></p></cell><cell><p>Releases the current object and becomes empty.</p></cell></row>
+                <row><cell><p><c>pointer.reset(new_pointer)</c></p></cell><cell><p>Replaces the owned object with a new raw pointer that it assumes ownership of.</p></cell></row>
+                <row><cell><p><c>pointer.release()</c></p></cell><cell><p>Gives up ownership and returns a raw pointer; the caller becomes responsible for deletion.</p></cell></row>
+                <row><cell><p><c>if (pointer)</c></p></cell><cell><p>Tests whether the pointer currently owns an object.</p></cell></row>
+            </tabular>
+        </table>
+        <p>
+            <c>release()</c> should be used only when an interface explicitly
+            requires a raw owning pointer. In ordinary modern C++ code,
+            <c>make_unique()</c>, <c>reset()</c>, and automatic destruction are
+            safer choices.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_unique_ptr_no_copy">
+        <title>Exclusive ownership means no copying</title>
+        <p>
+            A <c>unique_ptr</c> cannot be copied because copying would create two
+            owners of one object. Ownership can be transferred with a move
+            operation, which is covered in the next section.
+        </p>
+        <listing xml:id="listing_chapter14_unique_ptr_scope">
+            <title>The owner releases the object at scope exit</title>
+            <program xml:id="program_chapter14_unique_ptr_scope"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+void print_owned_value() {
+    auto value_pointer = std::make_unique<int>(42);
+    std::cout << *value_pointer << '\n';
+}
+
+int main() {
+    print_owned_value();
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            When <c>print_owned_value()</c> returns, the local
+            <c>unique_ptr</c> is destroyed and releases the integer. No explicit
+            <c>delete</c> statement is needed.
+        </p>
+        <p>
+            This is the central benefit of exclusive ownership: the cleanup rule
+            follows ordinary scope rules. The function can have several return
+            paths, and the smart pointer still releases the object exactly once.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_unique_ptr">
+        <title>Exercises</title>
+        <exercise label="chapter14_unique_ptr_mc">
+            <statement><p>What is the ownership rule for <c>std::unique_ptr</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It always shares ownership with every raw pointer.</p></statement><feedback><p>A raw pointer returned by <c>get()</c> does not own the object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>One <c>unique_ptr</c> owns an object at a time.</p></statement><feedback><p>Exclusive ownership prevents two unique owners from deleting the same object.</p></feedback></choice>
+                <choice><statement><p>It never releases its object.</p></statement><feedback><p>Its destructor releases the owned object.</p></feedback></choice>
+                <choice><statement><p>It can always be copied freely.</p></statement><feedback><p>Copying would violate exclusive ownership.</p></feedback></choice>
+                <choice><statement><p>It makes every raw pointer to the object an owner.</p></statement><feedback><p>A raw pointer can observe the object without owning it.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_unique_ptr_multiple">
+            <statement><p>Select all true statements about <c>std::unique_ptr</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It releases its object automatically when destroyed.</p></statement><feedback><p>This is its RAII behavior.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>get()</c> returns a non-owning raw pointer.</p></statement><feedback><p>The <c>unique_ptr</c> remains the owner.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It can be empty.</p></statement><feedback><p>A default-constructed or moved-from unique pointer can be null.</p></feedback></choice>
+                <choice><statement><p>It can be copied without changing ownership.</p></statement><feedback><p>Ownership must be transferred by moving.</p></feedback></choice>
+                <choice><statement><p>It requires the program to call <c>delete</c> at scope exit.</p></statement><feedback><p>Its destructor performs the required cleanup automatically.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_unique_ptr_second_mc">
+            <statement><p>Where is the integer created by <c>std::make_unique&lt;int&gt;(95)</c> normally stored?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Inside the source-code file</p></statement><feedback><p>Source code describes the operation but does not store the runtime object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>In dynamic storage, commonly called the heap or free store</p></statement><feedback><p><c>make_unique</c> creates the managed object dynamically.</p></feedback></choice>
+                <choice><statement><p>Inside the <c>unique_ptr</c> variable itself</p></statement><feedback><p>The smart pointer stores an ownership handle; the managed object is separate.</p></feedback></choice>
+                <choice><statement><p>In a CPU register for the entire program</p></statement><feedback><p>The object has a normal dynamic-storage lifetime.</p></feedback></choice>
+                <choice><statement><p>In read-only program code</p></statement><feedback><p>The integer is a writable runtime object.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_unique_ptr_lifetime_multiple">
+            <statement><p>Select all events that can cause a <c>unique_ptr</c> to release its currently owned object.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>The <c>unique_ptr</c> is destroyed at the end of its scope.</p></statement><feedback><p>Destruction performs RAII cleanup.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>pointer.reset()</c> is called.</p></statement><feedback><p><c>reset()</c> releases the current object.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The pointer is moved into another <c>unique_ptr</c>.</p></statement><feedback><p>The source gives up ownership during the move.</p></feedback></choice>
+                <choice><statement><p>A raw pointer returned by <c>get()</c> is copied.</p></statement><feedback><p>Copying an observer does not change ownership.</p></feedback></choice>
+                <choice><statement><p>The owned integer is printed with <c>std::cout</c>.</p></statement><feedback><p>Accessing an object does not release it.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_unique_ptr_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to create and use a <c>unique_ptr</c>.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>auto value_pointer = std::make_unique&lt;int&gt;(42);</cline></block>
+                <block order="2"><cline>std::cout &lt;&lt; *value_pointer &lt;&lt; '\n';</cline></block>
+                <block order="1" correct="no"><cline>delete value_pointer;</cline></block>
+                <block order="2" correct="no"><cline>std::cout &lt;&lt; value_pointer &lt;&lt; '\n';</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_standard_library_templates_and_algorithms">
+    <title>Standard Library Templates and Generic Algorithms</title>
+
+    <p>
+        The C++ standard library is built around templates. Containers such as
+        <c>std::vector&lt;T&gt;</c> and <c>std::array&lt;T, N&gt;</c> work with many
+        element types, while algorithms such as <c>std::sort()</c> operate on
+        ranges supplied by iterators. Generic programming becomes most useful
+        when a program combines these reusable components.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_generic_algorithm">
+        <title>A generic algorithm for a vector</title>
+        <listing xml:id="listing_chapter15_generic_algorithm">
+            <title>Sorting and displaying values of a generic type</title>
+            <program xml:id="program_chapter15_generic_algorithm"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+template <typename T>
+void print_sorted_values(std::vector<T> values) {
+    std::sort(values.begin(), values.end());
+
+    for (const T& value : values) {
+        std::cout << value << ' ';
+    }
+    std::cout << '\n';
+}
+
+int main() {
+    print_sorted_values(std::vector<int>{8, 3, 5, 1});
+    print_sorted_values(std::vector<double>{2.5, 1.2, 3.7});
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The algorithm requires the element type to support the operations
+            used by <c>std::sort()</c> and the output statement. The function
+            takes the vector by value so that sorting its local copy does not
+            change the caller's vector.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_generic_programming_checklist">
+        <title>A generic-programming checklist</title>
+        <table xml:id="table_chapter15_generic_programming_checklist">
+            <title>Questions to ask before writing a template</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="35%"/>
+                <col width="65%"/>
+                <row header="yes">
+                    <cell><p>Question</p></cell>
+                    <cell><p>Reason</p></cell>
+                </row>
+                <row><cell><p>Is the algorithm genuinely the same?</p></cell><cell><p>Use a template when the type changes but the behavior remains the same.</p></cell></row>
+                <row><cell><p>What operations are required?</p></cell><cell><p>Document the expressions used by the template body.</p></cell></row>
+                <row><cell><p>Should the function copy its argument?</p></cell><cell><p>Choose value, reference, or constant reference deliberately.</p></cell></row>
+                <row><cell><p>Would an existing standard component work?</p></cell><cell><p>Prefer tested library containers and algorithms when they fit.</p></cell></row>
+                <row><cell><p>Will the definition be visible?</p></cell><cell><p>Place reusable template definitions where instantiating code can see them.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_capstone">
+        <title>A generic score summary</title>
+        <listing xml:id="listing_chapter15_score_summary">
+            <title>Using a generic algorithm with standard containers</title>
+            <program xml:id="program_chapter15_score_summary"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+template <typename T>
+T calculate_total(const std::vector<T>& values) {
+    T total{};
+    for (const T& value : values) {
+        total += value;
+    }
+    return total;
+}
+
+template <typename T>
+T calculate_largest(const std::vector<T>& values) {
+    return *std::max_element(values.begin(), values.end());
+}
+
+int main() {
+    std::vector<int> scores{88, 94, 79, 91};
+
+    std::cout << calculate_total(scores) << '\n';
+    std::cout << calculate_largest(scores) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            Both algorithms work with a vector of any type that supports the
+            required operations. The standard library algorithm
+            <c>std::max_element()</c> is itself a function template, so the
+            example combines user-defined and library generic programming.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_standard_library_templates">
+        <title>Exercises</title>
+        <exercise label="chapter15_algorithm_mc">
+            <statement><p>What must be true for <c>print_sorted_values()</c> to work with a type?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The type must always be an integer.</p></statement><feedback><p>The function is intended to support more than integers.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The type must support the operations used by sorting and output.</p></statement><feedback><p>Generic code depends on the operations in its body.</p></feedback></choice>
+                <choice><statement><p>The type must inherit from <c>std::vector</c>.</p></statement><feedback><p>The element type need not inherit from the container.</p></feedback></choice>
+                <choice><statement><p>The type must be stored in a binary file.</p></statement><feedback><p>File representation is unrelated to this algorithm.</p></feedback></choice>
+                <choice><statement><p>The type must be declared with a template keyword by the programmer.</p></statement><feedback><p>A type can work with a generic algorithm without being a template.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_algorithm_multiple">
+            <statement><p>Select all examples of generic programming in this section.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A function template calculates a vector total.</p></statement><feedback><p>The same algorithm supports different element types.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::vector&lt;T&gt;</c> supports many element types.</p></statement><feedback><p>The container is a class template.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::sort()</c> works with many comparable element types.</p></statement><feedback><p>The standard algorithm is generic.</p></feedback></choice>
+                <choice><statement><p>A separate hand-written function for every numeric type</p></statement><feedback><p>That approach duplicates rather than generalizes the algorithm.</p></feedback></choice>
+                <choice><statement><p>A generic algorithm ignores the operations required by its implementation.</p></statement><feedback><p>Every instantiated algorithm still requires suitable operations.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_algorithm_additional_multiple">
+            <statement><p>Select all good reasons to use standard-library templates and algorithms.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>They reduce repeated implementations of common operations.</p></statement><feedback><p>Generic library components provide reusable algorithms.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They communicate common operations through familiar interfaces.</p></statement><feedback><p>Standard names make code easier to recognize and maintain.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They can work with many types that meet their requirements.</p></statement><feedback><p>Generic algorithms depend on supported operations.</p></feedback></choice>
+                <choice><statement><p>They remove the need to understand the algorithm's requirements.</p></statement><feedback><p>The element type must still support the required operations.</p></feedback></choice>
+                <choice><statement><p>They guarantee that every operation is faster than a custom algorithm.</p></statement><feedback><p>Performance depends on the algorithm, data, and implementation.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_algorithm_second_mc">
+            <statement><p>What does <c>std::sort()</c> generally require of the elements it sorts?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>They must all be strings.</p></statement><feedback><p>Sorting can work with many comparable types.</p></feedback></choice>
+                <choice correct="yes"><statement><p>They must support the comparisons or ordering operations used by the algorithm.</p></statement><feedback><p>Generic algorithms depend on required operations.</p></feedback></choice>
+                <choice><statement><p>They must inherit from <c>std::sort</c>.</p></statement><feedback><p><c>std::sort</c> is a function template, not a base class.</p></feedback></choice>
+                <choice><statement><p>They must be stored in a binary file.</p></statement><feedback><p>Sorting is unrelated to file representation.</p></feedback></choice>
+                <choice><statement><p>They must be dynamically allocated individually.</p></statement><feedback><p>The algorithm can sort elements in ordinary containers.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_algorithm_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to calculate a generic vector total.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="2"><cline>T calculate_total(const std::vector&lt;T&gt;&amp; values) {</cline></block>
+                <block order="3"><cline>    T total{};</cline></block>
+                <block order="4"><cline>    for (const T&amp; value : values) { total += value; }</cline></block>
+                <block order="5"><cline>    return total;</cline></block>
+                <block order="6"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>int calculate_total(const std::vector&lt;int&gt;&amp; values) {</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

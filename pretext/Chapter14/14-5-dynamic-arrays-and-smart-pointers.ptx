@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter14_dynamic_arrays_and_smart_pointers">
+    <title>Dynamic Arrays and Smart Pointers</title>
+
+    <p>
+        A <c>std::unique_ptr</c> can own a dynamically allocated array. The array
+        form uses <c>std::make_unique&lt;T[]&gt;(size)</c>, and the resulting pointer
+        can be indexed with <c>operator[]</c>. Its destructor automatically uses
+        the correct array cleanup operation.
+    </p>
+
+    <p>
+        The array's elements are also in dynamic storage, and the smart pointer
+        owns the entire allocation rather than one individual element. The
+        program must keep the element count separately because
+        <c>std::unique_ptr&lt;T[]&gt;</c> does not provide a <c>size()</c> member.
+        For a resizable collection, <c>std::vector</c> is usually a better
+        abstraction.
+    </p>
+
+    <subsection xml:id="chapter14_subsection_unique_ptr_array">
+        <title>Owning a dynamic array</title>
+        <listing xml:id="listing_chapter14_unique_ptr_array">
+            <title>A uniquely owned dynamic array</title>
+            <program xml:id="program_chapter14_unique_ptr_array"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <memory>
+
+int main() {
+    std::size_t count{4};
+    auto scores = std::make_unique<int[]>(count);
+
+    for (std::size_t index{0}; index < count; ++index) {
+        scores[index] = static_cast<int>((index + 1) * 10);
+    }
+
+    for (std::size_t index{0}; index < count; ++index) {
+        std::cout << scores[index] << '\n';
+    }
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The array is released automatically when <c>scores</c> leaves scope.
+            The owning pointer knows that it manages an array and applies the
+            appropriate cleanup operation. The program does not write
+            <c>delete[] scores</c>.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_array_choice">
+        <title>Choosing between an array pointer and a vector</title>
+        <table xml:id="table_chapter14_dynamic_array_choices">
+            <title>Choosing a dynamic collection</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="30%"/>
+                <col width="35%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Choice</p></cell>
+                    <cell><p>Strength</p></cell>
+                    <cell><p>Use when...</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>std::vector&lt;T&gt;</c></p></cell>
+                    <cell><p>Manages size and storage as a collection.</p></cell>
+                    <cell><p>The program needs a general-purpose resizable sequence.</p></cell>
+                </row>
+                <row>
+                    <cell><p><c>std::unique_ptr&lt;T[]&gt;</c></p></cell>
+                    <cell><p>Provides exclusive ownership of a fixed-size dynamic array.</p></cell>
+                    <cell><p>An interface specifically requires an array allocation.</p></cell>
+                </row>
+                <row>
+                    <cell><p>Raw <c>T*</c></p></cell>
+                    <cell><p>Provides an address but no automatic ownership.</p></cell>
+                    <cell><p>The pointer is a non-owning view or interoperates with legacy code.</p></cell>
+                </row>
+            </tabular>
+        </table>
+        <p>
+            For most new application code, <c>std::vector</c> is the clearest
+            choice for a dynamic collection. A <c>unique_ptr</c> array is useful
+            when the program needs exclusive ownership of an array specifically
+            or when it is adapting an interface that expects array storage.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter14_subsection_array_bounds">
+        <title>Array size and bounds</title>
+        <p>
+            A <c>unique_ptr&lt;T[]&gt;</c> does not remember the array's length. The
+            program must preserve the count separately and use it consistently.
+            Unlike <c>std::vector</c>, the pointer does not provide a
+            <c>size()</c> member function or bounds checking.
+        </p>
+        <p>
+            Smart ownership prevents a memory leak, but it does not make every
+            access safe. The program still has to validate the count and index,
+            and it should use a container such as <c>std::vector</c> when the
+            collection needs automatic size tracking or growth.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter14_dynamic_arrays">
+        <title>Exercises</title>
+        <exercise label="chapter14_array_mc">
+            <statement><p>Which expression creates an exclusively owned dynamic array of five integers?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p><c>std::make_unique&lt;int&gt;(5)</c></p></statement><feedback><p>This creates one integer initialized with 5.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>std::make_unique&lt;int[]&gt;(5)</c></p></statement><feedback><p>The empty brackets identify the array form.</p></feedback></choice>
+                <choice><statement><p><c>std::make_shared&lt;int[]&gt;(5)</c></p></statement><feedback><p>This question asks specifically for exclusive ownership.</p></feedback></choice>
+                <choice><statement><p><c>new int(5)</c></p></statement><feedback><p>Parentheses create one integer, not an array.</p></feedback></choice>
+                <choice><statement><p><c>std::make_unique&lt;int&gt;(5)</c> creates five integers.</p></statement><feedback><p>The non-array form creates one integer.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_array_multiple">
+            <statement><p>Select all true statements about <c>std::unique_ptr&lt;int[]&gt;</c>.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It can be indexed with <c>operator[]</c>.</p></statement><feedback><p>The array specialization supports indexed access.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The pointer does not provide the array length.</p></statement><feedback><p>The program must store the count separately.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Its destructor releases the array automatically.</p></statement><feedback><p>It applies RAII to the dynamic array.</p></feedback></choice>
+                <choice><statement><p>It performs bounds checking like <c>vector::at()</c>.</p></statement><feedback><p>Indexed access does not automatically check bounds.</p></feedback></choice>
+                <choice><statement><p>It automatically grows when an index reaches the current count.</p></statement><feedback><p>A unique pointer array has a fixed allocated size.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_array_second_mc">
+            <statement><p>Why must a program store the count separately for a <c>std::unique_ptr&lt;T[]&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The array cannot be indexed.</p></statement><feedback><p>The array specialization supports indexed access.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The smart pointer does not provide a <c>size()</c> member.</p></statement><feedback><p>The program must track the number of elements itself.</p></feedback></choice>
+                <choice><statement><p>The array is stored in read-only memory.</p></statement><feedback><p>The elements can be modified when the pointer type permits it.</p></feedback></choice>
+                <choice><statement><p><c>unique_ptr</c> always creates exactly one element.</p></statement><feedback><p>The array form creates the requested number of elements.</p></feedback></choice>
+                <choice><statement><p>The count is required only for calling <c>delete</c>.</p></statement><feedback><p>The smart pointer performs cleanup; the count is needed for safe access.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_array_second_multiple">
+            <statement><p>Select all accurate comparisons between a dynamic array pointer and a vector.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A vector tracks its size.</p></statement><feedback><p><c>std::vector</c> provides <c>size()</c>.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A vector can grow as elements are added.</p></statement><feedback><p>Growth is one of a vector's main conveniences.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A unique pointer array provides exclusive ownership.</p></statement><feedback><p>The array remains under one smart pointer's ownership.</p></feedback></choice>
+                <choice><statement><p><c>operator[]</c> automatically checks bounds for both types.</p></statement><feedback><p>Use checked access such as <c>vector::at()</c> when needed.</p></feedback></choice>
+                <choice><statement><p>A unique pointer array automatically grows when it is full.</p></statement><feedback><p>Its allocated size is fixed.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter14_array_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to create and fill a uniquely owned array.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>auto values = std::make_unique&lt;int[]&gt;(3);</cline></block>
+                <block order="2"><cline>values[0] = 10;</cline></block>
+                <block order="3"><cline>values[1] = 20;</cline></block>
+                <block order="4"><cline>values[2] = 30;</cline></block>
+                <block order="1" correct="no"><cline>delete[] values;</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

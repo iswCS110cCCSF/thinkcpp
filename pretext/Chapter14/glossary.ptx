@@ -1,69 +1,25 @@
-<?xml version="1.0" ?><section xml:id="chapter14_glossary">
-    <title>Glossary</title>
-    <glossary>
-        <gi>
-            <title>class:</title>
-            <p>In general use, a class is a user-defined type with member functions.
-            In C++, a class is a structure with private instance variables.</p>
-        </gi>
-        <gi>
-            <title>accessor function:</title>
-            <p>A function that provides access (read or write) to a private instance
-            variable.</p>
-        </gi>
-        <gi>
-            <title>invariant:</title>
-            <p>A condition, usually pertaining to an object, that should be true at
-            all times in client code, and that should be maintained by all member
-            functions.</p>
-        </gi>
-        <gi>
-            <title>precondition:</title>
-            <p>A condition that is assumed to be true at the beginning of a
-            function. If the precondition is not true, the function may not work.
-            It is often a good idea for functions to check their preconditions,
-            if possible.</p>
-        </gi>
-        <gi>
-            <title>postcondition:</title>
-            <p>A condition that is true at the end of a function.</p>
-        </gi>
-    </glossary>
-    <reading-questions>
-  <exercise label="glossary_14">
-    <statement>
-      <p>Match each phrase with the corresponding definition by dragging the phrase into the
-        appropriate box.</p>
-    </statement>
-    <feedback><p>
-      Try again!
-    </p></feedback>
-    <cardsort>
-      <match>
-        <premise order="1">class</premise>
-        <response>In general use, a class is a user-defined type with member functions. In C++, a
-          class is a structure with private instance variables.</response>
-      </match>
-      <match>
-        <premise order="2">accessor function</premise>
-        <response>A function that provides access (read or write) to a private instance variable.</response>
-      </match>
-      <match>
-        <premise order="3">invariant</premise>
-        <response>A condition, usually pertaining to an object, that should be true at all times in
-          client code, and that should be maintained by all member functions.</response>
-      </match>
-      <match>
-        <premise order="4">precondition</premise>
-        <response>A condition that is assumed to be true at the beginning of a function. If the
-          precondition is not true, the function may not work. It is often a good idea for functions
-          to check their preconditions, if possible.</response>
-      </match>
-      <match>
-        <premise order="5">postcondition</premise>
-        <response>A condition that is true at the end of a function.</response>
-      </match>
-    </cardsort>
-  </exercise>
-    </reading-questions>
-</section>
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary xml:id="chapter14_glossary">
+    <title>Chapter 14 Glossary</title>
+    <gi xml:id="chapter14_glossary_ownership"><title>ownership</title><p>Responsibility for keeping a resource alive and releasing it at the correct time.</p></gi>
+    <gi xml:id="chapter14_glossary_dynamic_storage"><title>dynamic storage</title><p>Storage obtained during program execution, commonly called the heap or free store.</p></gi>
+    <gi xml:id="chapter14_glossary_free_store"><title>free store</title><p>A common C++ term for dynamic storage used by allocation operations.</p></gi>
+    <gi xml:id="chapter14_glossary_raii"><title>RAII</title><p>A design pattern that connects resource acquisition with construction and resource release with destruction.</p></gi>
+    <gi xml:id="chapter14_glossary_unique_ptr"><title><c>std::unique_ptr</c></title><p>A smart pointer that expresses exclusive ownership of a dynamically managed object.</p></gi>
+    <gi xml:id="chapter14_glossary_make_unique"><title><c>std::make_unique()</c></title><p>A function that creates an object in dynamic storage and returns a <c>unique_ptr</c> that owns it.</p></gi>
+    <gi xml:id="chapter14_glossary_shared_ptr"><title><c>std::shared_ptr</c></title><p>A smart pointer that allows several pointer objects to share ownership.</p></gi>
+    <gi xml:id="chapter14_glossary_control_block"><title>control block</title><p>Bookkeeping associated with shared ownership, including the count of owning <c>shared_ptr</c> objects.</p></gi>
+    <gi xml:id="chapter14_glossary_weak_ptr"><title><c>std::weak_ptr</c></title><p>A non-owning observer of an object managed by <c>shared_ptr</c>.</p></gi>
+    <gi xml:id="chapter14_glossary_move"><title>move</title><p>An operation that transfers a resource or ownership handle without making an independent copy.</p></gi>
+    <gi xml:id="chapter14_glossary_moved_from"><title>moved-from object</title><p>An object that has given its resource to another object and remains valid but may be empty.</p></gi>
+    <gi xml:id="chapter14_glossary_non_owning_observer"><title>non-owning observer</title><p>A pointer or reference that provides access without controlling the target's lifetime.</p></gi>
+    <gi xml:id="chapter14_glossary_dangling_pointer"><title>dangling pointer</title><p>A pointer that refers to an object whose lifetime has ended.</p></gi>
+    <gi xml:id="chapter14_glossary_dynamic_array"><title>dynamic array</title><p>An array whose storage is obtained during program execution.</p></gi>
+    <gi xml:id="chapter14_glossary_virtual_destructor"><title>virtual destructor</title><p>A destructor that supports correct destruction through a polymorphic base-class pointer.</p></gi>
+    <gi xml:id="chapter14_glossary_object_slicing"><title>object slicing</title><p>The loss of derived-class state when a derived object is copied into a base object by value.</p></gi>
+    <gi xml:id="chapter14_glossary_polymorphic_ownership"><title>polymorphic ownership</title><p>Owning objects through a base-class smart pointer while preserving virtual dispatch.</p></gi>
+    <gi xml:id="chapter14_glossary_use_count"><title><c>use_count()</c></title><p>A member function that reports the current number of owning <c>shared_ptr</c> objects.</p></gi>
+    <gi xml:id="chapter14_glossary_lock"><title><c>lock()</c></title><p>A <c>weak_ptr</c> operation that attempts to create a temporary owning <c>shared_ptr</c>.</p></gi>
+    <gi xml:id="chapter14_glossary_reset"><title><c>reset()</c></title><p>An operation that releases a smart pointer's current ownership and may replace it with another object.</p></gi>
+    <gi xml:id="chapter14_glossary_release"><title><c>release()</c></title><p>A <c>unique_ptr</c> operation that gives up ownership and returns a raw pointer.</p></gi>
+</glossary>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_type_deduction_and_explicit_arguments">
+    <title>Type Deduction and Explicit Template Arguments</title>
+
+    <p>
+        In many function-template calls, the compiler deduces template arguments
+        from the function arguments. The programmer can also provide an explicit
+        template argument when deduction needs guidance or when a particular
+        result type is desired.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_deduced_type">
+        <title>Deduction from function arguments</title>
+        <listing xml:id="listing_chapter15_deduced_type">
+            <title>The compiler deduces the template type</title>
+            <program xml:id="program_chapter15_deduced_type"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+
+template <typename T>
+void print_value(const T& value) {
+    std::cout << value << '\n';
+}
+
+int main() {
+    int count{4};
+    double temperature{21.5};
+    std::string message{"Ready"};
+
+    print_value(count);
+    print_value(temperature);
+    print_value(message);
+
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The compiler deduces <c>T</c> as <c>int</c>, <c>double</c>, and
+            <c>std::string</c> for the three calls. Because the parameter is a
+            constant reference, the function can accept both named variables and
+            temporary values without copying the object.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_explicit_template_argument">
+        <title>Providing an explicit type</title>
+        <listing xml:id="listing_chapter15_explicit_template_argument">
+            <title>Requesting a particular template type</title>
+            <program xml:id="program_chapter15_explicit_template_argument"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+template <typename T>
+T calculate_ratio(T numerator, T denominator) {
+    return numerator / denominator;
+}
+
+int main() {
+    std::cout << calculate_ratio(7.0, 2.0) << '\n';
+    std::cout << calculate_ratio<double>(7, 2) << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            In the second call, <c>&lt;double&gt;</c> explicitly supplies the
+            template argument. The integer arguments are converted to
+            <c>double</c> for the instantiated function. The call without an
+            explicit argument deduces <c>T</c> from the argument types.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_deduction_limits">
+        <title>Limits of deduction</title>
+        <p>
+            Deduction must produce one consistent template argument for each
+            parameter. A function template declared as
+            <c>T combine(T first, T second)</c> cannot deduce one <c>T</c> from an
+            <c>int</c> argument and a <c>double</c> argument. An explicit argument
+            such as <c>combine&lt;double&gt;(4, 2.5)</c> can provide the intended
+            type when the conversions are valid.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_type_deduction">
+        <title>Exercises</title>
+        <exercise label="chapter15_deduction_mc">
+            <statement><p>What does the compiler do in <c>print_value(message)</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It always deduces <c>T</c> as <c>int</c>.</p></statement><feedback><p>The argument's type influences deduction.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It deduces <c>T</c> as <c>std::string</c>.</p></statement><feedback><p>The argument is a string object.</p></feedback></choice>
+                <choice><statement><p>It delays all type checking until the program runs.</p></statement><feedback><p>Template instantiation and checking occur during compilation.</p></feedback></choice>
+                <choice><statement><p>It converts the string into a pointer automatically.</p></statement><feedback><p>Nothing in this call requests pointer conversion.</p></feedback></choice>
+                <choice><statement><p>It makes the function independent of the argument type.</p></statement><feedback><p>The argument type is exactly what guides deduction.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_deduction_multiple">
+            <statement><p>Select all reasons to provide an explicit template argument.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Deduction cannot determine one consistent type.</p></statement><feedback><p>Mixed argument types can require guidance.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The programmer wants a particular result type.</p></statement><feedback><p>An explicit argument can request a conversion.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The function has no argument from which to deduce a type.</p></statement><feedback><p>A template parameter may need to be supplied explicitly.</p></feedback></choice>
+                <choice><statement><p>Explicit arguments make templates run after compilation.</p></statement><feedback><p>They affect compilation, not runtime timing.</p></feedback></choice>
+                <choice><statement><p>They guarantee that every conversion is safe.</p></statement><feedback><p>Explicit arguments select types but do not eliminate all conversion issues.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_deduction_second_mc">
+            <statement><p>What does <c>calculate_ratio&lt;double&gt;(7, 2)</c> explicitly specify?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The number of function calls</p></statement><feedback><p>Angle brackets provide template arguments.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The template's result type parameter as <c>double</c></p></statement><feedback><p>The explicit argument selects the template type.</p></feedback></choice>
+                <choice><statement><p>The value of the first argument as <c>double</c> only</p></statement><feedback><p>The template argument applies to the template parameter.</p></feedback></choice>
+                <choice><statement><p>That the function runs after compilation</p></statement><feedback><p>Explicit arguments affect compilation.</p></feedback></choice>
+                <choice><statement><p>That both input values must already be doubles</p></statement><feedback><p>Conversions may occur when the function is instantiated.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_deduction_second_multiple">
+            <statement><p>Select all situations in which an explicit template argument can be helpful.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Two arguments would otherwise lead to conflicting deductions.</p></statement><feedback><p>An explicit type can resolve the intended specialization.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The programmer wants a particular result type.</p></statement><feedback><p>The explicit argument communicates that choice.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The template parameter cannot be deduced from the function arguments.</p></statement><feedback><p>An explicit argument supplies missing information.</p></feedback></choice>
+                <choice><statement><p>The programmer wants to delay all checking until runtime.</p></statement><feedback><p>Template arguments are handled during compilation.</p></feedback></choice>
+                <choice><statement><p>The function has no template parameters.</p></statement><feedback><p>Explicit template arguments apply only to templates.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_deduction_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to call a function template with an explicit type.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>calculate_ratio&lt;double&gt;(</cline></block>
+                <block order="2"><cline>    7, 2</cline></block>
+                <block order="3"><cline>);</cline></block>
+                <block order="1" correct="no"><cline>calculate_ratio&lt;int&gt;(7, 2.0);</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

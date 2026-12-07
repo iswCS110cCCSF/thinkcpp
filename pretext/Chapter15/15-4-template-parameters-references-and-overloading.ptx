@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_template_parameters_references_and_overloading">
+    <title>Template Parameters, References, and Overloading</title>
+
+    <p>
+        Template parameters follow the same design choices as ordinary function
+        parameters. A template can receive values by value, by reference, or by
+        constant reference. The choice affects copying, modification, and which
+        arguments are accepted.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_template_parameter_design">
+        <title>Choosing template parameter forms</title>
+        <listing xml:id="listing_chapter15_template_parameter_design">
+            <title>Modifying through a template reference</title>
+            <program xml:id="program_chapter15_template_parameter_design"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+
+template <typename T>
+void replace_if_larger(T& current, const T& candidate) {
+    if (candidate > current) {
+        current = candidate;
+    }
+}
+
+int main() {
+    int largest_score{84};
+    replace_if_larger(largest_score, 91);
+    std::cout << largest_score << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The first parameter is a non-constant reference because the function
+            may modify the caller's object. The second is a constant reference
+            because the function only reads it and should avoid an unnecessary
+            copy. Both parameters use the same deduced type <c>T</c>.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_overloading">
+        <title>Overloading and templates</title>
+        <p>
+            Function templates participate in overload resolution along with
+            ordinary functions and other templates. A non-template overload can
+            be selected when it is a better match for the call. Overloading does
+            not mean that a template can use operations unsupported by the chosen
+            type.
+        </p>
+        <table xml:id="table_chapter15_template_parameter_forms">
+            <title>Common template parameter forms</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="28%"/>
+                <col width="37%"/>
+                <col width="35%"/>
+                <row header="yes">
+                    <cell><p>Form</p></cell>
+                    <cell><p>Effect</p></cell>
+                    <cell><p>Useful when...</p></cell>
+                </row>
+                <row><cell><p><c>T value</c></p></cell><cell><p>Receives a copy or movable value.</p></cell><cell><p>The function needs an independent value.</p></cell></row>
+                <row><cell><p><c>T&amp; value</c></p></cell><cell><p>Aliases and may modify the caller's object.</p></cell><cell><p>The function must update an existing object.</p></cell></row>
+                <row><cell><p><c>const T&amp; value</c></p></cell><cell><p>Reads without copying or modifying the object.</p></cell><cell><p>The function only needs to inspect a potentially large object.</p></cell></row>
+                <row><cell><p><c>T*</c></p></cell><cell><p>Receives an address and can represent null.</p></cell><cell><p>An optional non-owning object is appropriate.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_template_operation_requirements">
+        <title>Operations still must be supported</title>
+        <p>
+            The template parameter form does not create operations. In
+            <c>replace_if_larger()</c>, the type must support comparison with
+            <c>&gt;</c> and assignment through the first reference. A type that
+            lacks either required operation cannot instantiate the function
+            successfully.
+        </p>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_template_parameters">
+        <title>Exercises</title>
+        <exercise label="chapter15_parameter_mc">
+            <statement><p>Why is the first parameter of <c>replace_if_larger()</c> a non-constant reference?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>It allows the function to delete the object.</p></statement><feedback><p>Reference type does not determine ownership.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It allows the function to update the caller's object without copying it.</p></statement><feedback><p>The function assigns to <c>current</c>.</p></feedback></choice>
+                <choice><statement><p>It makes every type comparable.</p></statement><feedback><p>The type still needs the required operations.</p></feedback></choice>
+                <choice><statement><p>It makes the object global.</p></statement><feedback><p>A reference parameter does not change storage duration.</p></feedback></choice>
+                <choice><statement><p>It makes the parameter a dynamically allocated object.</p></statement><feedback><p>A reference parameter does not allocate an object.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_parameter_multiple">
+            <statement><p>Select all accurate statements about template parameters.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p><c>const T&amp;</c> can avoid copying a large object.</p></statement><feedback><p>The function reads the caller's object through a reference.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>T&amp;</c> can modify the caller's object.</p></statement><feedback><p>A non-constant reference permits assignment.</p></feedback></choice>
+                <choice correct="yes"><statement><p>A template still depends on operations used in its body.</p></statement><feedback><p>Generic does not mean operation-free.</p></feedback></choice>
+                <choice><statement><p>Every template parameter must be passed by value.</p></statement><feedback><p>Templates support several parameter forms.</p></feedback></choice>
+                <choice><statement><p>A <c>const T&amp;</c> parameter always transfers ownership.</p></statement><feedback><p>A reference parameter normally provides access without ownership.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_parameter_second_mc">
+            <statement><p>Why might a template use <c>const T&amp;</c> as a parameter?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>To force every argument to be dynamically allocated</p></statement><feedback><p>A reference does not perform dynamic allocation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>To inspect a potentially large object without copying it</p></statement><feedback><p>A constant reference can avoid a copy while preventing modification.</p></feedback></choice>
+                <choice><statement><p>To make the argument global</p></statement><feedback><p>Parameter passing does not change global scope.</p></feedback></choice>
+                <choice><statement><p>To allow the function to delete the argument</p></statement><feedback><p>A reference parameter does not imply ownership.</p></feedback></choice>
+                <choice><statement><p>To guarantee that every type supports comparison</p></statement><feedback><p>Required operations still depend on the function body.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_parameter_second_multiple">
+            <statement><p>Select all accurate statements about template parameter design.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>A parameter type can be a value, reference, or pointer.</p></statement><feedback><p>Template parameters can use ordinary C++ parameter forms.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>T&amp;</c> can allow a function to modify the caller's object.</p></statement><feedback><p>A non-constant reference permits modification.</p></feedback></choice>
+                <choice correct="yes"><statement><p><c>const T&amp;</c> can accept a read-only object without copying it.</p></statement><feedback><p>Const reference parameters are useful for large objects.</p></feedback></choice>
+                <choice><statement><p>A reference parameter automatically transfers ownership.</p></statement><feedback><p>Access and ownership are different ideas.</p></feedback></choice>
+                <choice><statement><p>Every template parameter must use the same passing strategy.</p></statement><feedback><p>Each function parameter can be designed independently.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_parameter_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks to define a template that modifies its argument.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>template &lt;typename T&gt;</cline></block>
+                <block order="2"><cline>void set_zero(T&amp; value) {</cline></block>
+                <block order="3"><cline>    value = T{};</cline></block>
+                <block order="4"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>void set_zero(const T&amp; value) {</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>

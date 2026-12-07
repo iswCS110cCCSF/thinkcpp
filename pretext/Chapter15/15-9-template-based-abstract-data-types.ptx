@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section xml:id="chapter15_template_based_abstract_data_types">
+    <title>Template-Based Abstract Data Types</title>
+
+    <p>
+        An abstract data type, or ADT, describes what operations a data structure
+        supports without exposing how those operations are implemented. A class
+        template can turn one ADT design into a family of ADTs for different
+        element types.
+    </p>
+
+    <subsection xml:id="chapter15_subsection_stack_template">
+        <title>A generic stack</title>
+        <listing xml:id="listing_chapter15_stack_template">
+            <title>A stack ADT implemented as a class template</title>
+            <program xml:id="program_chapter15_stack_template"
+                     language="cpp" interactive="yes" line-numbers="yes">
+                <code><![CDATA[
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+template <typename T>
+class Stack {
+private:
+    std::vector<T> values;
+
+public:
+    void push(const T& value) {
+        values.push_back(value);
+    }
+
+    T pop() {
+        T value{std::move(values.back())};
+        values.pop_back();
+        return value;
+    }
+
+    bool empty() const {
+        return values.empty();
+    }
+};
+
+int main() {
+    Stack<int> numbers;
+    numbers.push(10);
+    numbers.push(20);
+    std::cout << numbers.pop() << '\n';
+
+    Stack<std::string> words;
+    words.push("first");
+    std::cout << words.pop() << '\n';
+    return 0;
+}
+                ]]></code>
+            </program>
+        </listing>
+        <p>
+            The stack interface is the same for <c>int</c> and
+            <c>std::string</c>. The implementation uses a vector internally, but
+            users interact with the ADT through <c>push()</c>, <c>pop()</c>, and
+            <c>empty()</c> rather than directly modifying <c>values</c>.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_adt_invariants">
+        <title>Protecting the ADT invariant</title>
+        <p>
+            A stack's <term>invariant</term> is that removal occurs from the same
+            end where the most recent item was added. The template parameter does
+            not change the invariant. A generic ADT must preserve its rules for
+            every supported type.
+        </p>
+        <p>
+            A production stack should also define what happens when
+            <c>pop()</c> is called while the stack is empty. That policy might
+            throw an exception, return an optional result, or require the caller
+            to check <c>empty()</c> first. The interface should document the
+            chosen policy.
+        </p>
+    </subsection>
+
+    <subsection xml:id="chapter15_subsection_generic_adt_design">
+        <title>Designing a useful generic ADT</title>
+        <table xml:id="table_chapter15_generic_adt_design">
+            <title>Questions for a template-based ADT</title>
+            <tabular top="major" left="major" bottom="major" right="major">
+                <col width="30%"/>
+                <col width="70%"/>
+                <row header="yes">
+                    <cell><p>Question</p></cell>
+                    <cell><p>Design concern</p></cell>
+                </row>
+                <row><cell><p>What types are supported?</p></cell><cell><p>Identify the operations required from the template parameter.</p></cell></row>
+                <row><cell><p>What operations are public?</p></cell><cell><p>Expose the ADT interface rather than its representation.</p></cell></row>
+                <row><cell><p>What invariant must hold?</p></cell><cell><p>Keep the data structure valid after every operation.</p></cell></row>
+                <row><cell><p>What happens on invalid use?</p></cell><cell><p>Document preconditions and the failure policy.</p></cell></row>
+            </tabular>
+        </table>
+    </subsection>
+
+    <exercises xml:id="exercises_chapter15_template_adts">
+        <title>Exercises</title>
+        <exercise label="chapter15_adt_mc">
+            <statement><p>What does the template parameter determine in <c>Stack&lt;T&gt;</c>?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>The number of source files in the program</p></statement><feedback><p>The template parameter concerns the stored element type.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The type of values stored by the stack</p></statement><feedback><p><c>Stack&lt;int&gt;</c> and <c>Stack&lt;std::string&gt;</c> store different types.</p></feedback></choice>
+                <choice><statement><p>The stack's memory address</p></statement><feedback><p>Addresses are not template arguments here.</p></feedback></choice>
+                <choice><statement><p>The number of stack operations allowed</p></statement><feedback><p>The template parameter is a type.</p></feedback></choice>
+                <choice><statement><p>The number of values that must be stored</p></statement><feedback><p>The parameter in <c>Stack&lt;T&gt;</c> represents the element type.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_adt_multiple">
+            <statement><p>Select all characteristics of an abstract data type.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>It specifies a public set of operations.</p></statement><feedback><p>The ADT describes what users can do.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It hides its representation from users.</p></statement><feedback><p>Encapsulation protects the implementation.</p></feedback></choice>
+                <choice correct="yes"><statement><p>It maintains invariants.</p></statement><feedback><p>Valid operations preserve the ADT's rules.</p></feedback></choice>
+                <choice><statement><p>It must expose every data member publicly.</p></statement><feedback><p>Exposing representation weakens abstraction.</p></feedback></choice>
+                <choice><statement><p>It is defined only by its private data representation.</p></statement><feedback><p>An ADT is defined primarily by its public behavior and guarantees.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_adt_second_mc">
+            <statement><p>What does the public interface of an abstract data type describe?</p></statement>
+            <choices randomize="yes">
+                <choice><statement><p>Every private data member and its memory address</p></statement><feedback><p>An ADT hides representation details.</p></feedback></choice>
+                <choice correct="yes"><statement><p>The operations and guarantees available to users</p></statement><feedback><p>The interface describes what users can do.</p></feedback></choice>
+                <choice><statement><p>Only the template arguments</p></statement><feedback><p>Template arguments are only one part of a generic type.</p></feedback></choice>
+                <choice><statement><p>The exact compiler instructions generated</p></statement><feedback><p>Implementation details are hidden by abstraction.</p></feedback></choice>
+                <choice><statement><p>The number of source files in the project</p></statement><feedback><p>File organization is separate from the ADT interface.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_adt_second_multiple">
+            <statement><p>Select all characteristics of a well-designed template-based ADT.</p></statement>
+            <choices randomize="yes" multiple-correct="yes">
+                <choice correct="yes"><statement><p>Its public operations are clearly defined.</p></statement><feedback><p>Users need a predictable interface.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Its representation is protected from unnecessary direct access.</p></statement><feedback><p>Encapsulation supports abstraction.</p></feedback></choice>
+                <choice correct="yes"><statement><p>Its operations preserve stated invariants.</p></statement><feedback><p>Valid operations should keep the object valid.</p></feedback></choice>
+                <choice><statement><p>Its users must know every private implementation detail.</p></statement><feedback><p>Abstraction hides unnecessary details.</p></feedback></choice>
+                <choice><statement><p>Its template parameter removes the need for invariants.</p></statement><feedback><p>Generic types still need valid-state rules.</p></feedback></choice>
+            </choices>
+        </exercise>
+        <exercise label="chapter15_adt_parsons" number="yes" adaptive="yes" indentation="show">
+            <statement><p>Arrange the blocks for the core of a stack's <c>push()</c> operation.</p></statement>
+            <blocks randomize="yes">
+                <block order="1"><cline>void push(const T&amp; value) {</cline></block>
+                <block order="2"><cline>    values.push_back(value);</cline></block>
+                <block order="3"><cline>}</cline></block>
+                <block order="1" correct="no"><cline>values.pop_back(value);</cline></block>
+            </blocks>
+        </exercise>
+    </exercises>
+</section>
