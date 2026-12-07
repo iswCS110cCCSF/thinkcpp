@@ -15289,7 +15289,7 @@ var ptx_lunr_docs = [
   "type": "Section",
   "number": "12.5",
   "title": "Binary Files, Bytes, and Object Representation",
-  "body": " Binary Files, Bytes, and Object Representation  A binary file stores bytes according to a binary format. The bytes may represent integers, floating-point values, records, images, or other data. Unlike text output, binary output does not automatically convert a value into human-readable decimal characters.   Text and binary files     Feature  Text  Binary   Representation Characters following a text format Bytes following a binary format  Human inspection Usually convenient Usually requires a tool or program  Portability Often easier when the encoding is documented Requires explicit widths, layout, and byte order  Typical access Often sequential Can support compact fixed-size records and random access     Writing bytes with write()   #include <cstdint> #include <fstream> int main() { std::ofstream output_file{ \"numbers.bin\", std::ios::binary }; if (!output_file) { return 1; } std::int32_t value{1025}; output_file.write( reinterpret_cast<const char*>(&value), sizeof value ); return 0; }   The call copies the bytes occupied by value . It does not write the four characters 1025 . The exact byte sequence depends on the object representation used by the implementation.    Reading bytes with read()   #include <cstdint> #include <fstream> #include <iostream> int main() { std::ifstream input_file{ \"numbers.bin\", std::ios::binary }; if (!input_file) { return 1; } std::int32_t value{}; while (input_file.read( reinterpret_cast<char*>(&value), sizeof value )) { std::cout << value << '\\n'; } return 0; }   Placing read() in the loop condition ensures that the body runs only after a complete value has been read. A final incomplete record is not processed as if it were valid.    Object representation is not automatically a file format  C++ defines an object's object representation as the bytes occupied by its storage. Padding bytes may be present, and library-managed objects such as std::string can contain pointers or other implementation details. Copying raw object bytes is therefore not a general serialization strategy. Safe serialization is discussed in Section 12.7.    What does write() copy into a binary output stream?   Only the decimal digits displayed by the value Decimal text requires formatted output.  A specified number of bytes from memory write() receives a byte address and a byte count.  The variable's source-code name Names are not stored automatically.  The entire operating system process The call copies only the requested bytes.  A portable format regardless of the machine Portability requires a documented representation.     Select all concerns when writing raw object bytes.   The object may contain padding bytes. Padding can vary by compiler and target.  A library object may contain internal pointers or state. Those values are not portable persisted data.  write() automatically adds a file format specification. The programmer must define the format.  Binary files cannot contain integers. Integers are common binary data, but their representation must be understood.  Using sizeof guarantees portability. sizeof gives a local storage size, not a complete portable format.     Arrange the blocks to write one integer as binary data.   std::ofstream output_file{\"number.bin\", std::ios::binary};  if (!output_file) { return 1; }  std::int32_t value{1025};  output_file.write(  reinterpret_cast<const char*>(&value),  sizeof value  );    "
+  "body": " Binary Files, Bytes, and Object Representation  A binary file stores bytes according to a binary format. The bytes may represent integers, floating-point values, records, images, or other data. Unlike text output, binary output does not automatically convert a value into human-readable decimal characters.   Text and binary files     Feature  Text  Binary   Representation Characters following a text format Bytes following a binary format  Human inspection Usually convenient Usually requires a tool or program  Portability Often easier when the encoding is documented Requires explicit widths, layout, and byte order  Typical access Often sequential Can support compact fixed-size records and random access     Writing bytes with write()  The write() member function performs unformatted output. It copies a specified number of bytes from memory into the output stream. Its general form is:   output_file.write(pointer_to_bytes, byte_count);   The first argument identifies the first byte in memory to copy. The second argument specifies exactly how many bytes to copy. Unlike formatted output with << , write() does not convert an integer into decimal characters, add spaces, or add a newline. The program must define the binary format and write any separators or metadata that the format requires.   #include <cstdint> #include <fstream> int main() { std::ofstream output_file{ \"numbers.bin\", std::ios::binary }; if (!output_file) { return 1; } std::int32_t value{1025}; output_file.write( reinterpret_cast<const char*>(&value), sizeof value ); return 0; }   The call copies the bytes occupied by value . It does not write the four characters 1025 . The exact byte sequence depends on the object representation used by the implementation. The reinterpret_cast provides the byte address in the form that write() expects, while sizeof value supplies the number of bytes to copy. If the operation fails, the output stream records the failure in its state flags.    Reading bytes with read()  The read() member function performs unformatted input. It attempts to copy a specified number of bytes from the input stream into memory. Its general form is:   input_file.read(pointer_to_storage, byte_count);   The destination must provide enough storage for the requested number of bytes. Unlike formatted extraction with >> , read() does not skip whitespace, convert characters into a numeric value, or stop at a delimiter. It treats the requested data as a sequence of bytes.   #include <cstdint> #include <fstream> #include <iostream> int main() { std::ifstream input_file{ \"numbers.bin\", std::ios::binary }; if (!input_file) { return 1; } std::int32_t value{}; while (input_file.read( reinterpret_cast<char*>(&value), sizeof value )) { std::cout << value << '\\n'; } return 0; }   Placing read() in the loop condition ensures that the body runs only after a complete value has been read. A final incomplete record is not processed as if it were valid. The related gcount() member function reports how many bytes the most recent unformatted input operation actually transferred.    Useful binary-stream member functions  The objects named output_file and input_file are stream objects. They provide file operations as well as the stream-state and positioning operations inherited from their stream base classes. The following lists contain the most useful functions for this chapter; they are not complete reference lists.   Useful functions for an std::ofstream object       Function  Purpose  Category    open()  Opens a file after the stream object has been created.  File management    is_open()  Reports whether the stream is associated with an open file.  File management    close()  Closes the file and releases the stream's file connection.  File management    write()  Copies a specified number of bytes from memory to the file.  Binary output    put()  Writes one character to the output stream.  Unformatted output    flush()  Requests that buffered output be sent to the file.  Buffering    seekp() and tellp()  Moves to or reports the current output position.  Positioning      Useful functions for an std::ifstream object       Function  Purpose  Category    open()  Opens a file after the stream object has been created.  File management    is_open()  Reports whether the stream is associated with an open file.  File management    close()  Closes the file and releases the stream's file connection.  File management    read()  Copies a specified number of bytes from the file into memory.  Binary input    get() and getline()  Read one character or a sequence of characters from the stream.  Unformatted input    gcount()  Reports the number of characters transferred by the most recent unformatted input operation.  Input status    peek() and ignore()  Inspect the next character without removing it, or skip characters.  Input control    seekg() and tellg()  Moves to or reports the current input position.  Positioning     Both stream types also provide good() , eof() , fail() , bad() , clear() , and an implicit Boolean test such as if (!input_file) . These common operations report or modify the stream state. The insertion operator << is commonly used with output streams, while the extraction operator >> is commonly used with input streams.  The suffix in seekp() refers to the output position, while the suffix in seekg() refers to the input position. The letters come from put and get . Positioning is discussed in more detail in Section 12.6.    Object representation is not automatically a file format  C++ defines an object's object representation as the bytes occupied by its storage. Padding bytes may be present, and library-managed objects such as std::string can contain pointers or other implementation details. Copying raw object bytes is therefore not a general serialization strategy. Safe serialization is discussed in Section 12.7.    What does write() copy into a binary output stream?   Only the decimal digits displayed by the value Decimal text requires formatted output.  A specified number of bytes from memory write() receives a byte address and a byte count.  The variable's source-code name Names are not stored automatically.  The entire operating system process The call copies only the requested bytes.  A portable format regardless of the machine Portability requires a documented representation.     Select all concerns when writing raw object bytes.   The object may contain padding bytes. Padding can vary by compiler and target.  A library object may contain internal pointers or state. Those values are not portable persisted data.  write() automatically adds a file format specification. The programmer must define the format.  Binary files cannot contain integers. Integers are common binary data, but their representation must be understood.  Using sizeof guarantees portability. sizeof gives a local storage size, not a complete portable format.     Arrange the blocks to write one integer as binary data.   std::ofstream output_file{\"number.bin\", std::ios::binary};  if (!output_file) { return 1; }  std::int32_t value{1025};  output_file.write(  reinterpret_cast<const char*>(&value),  sizeof value  );    "
 },
 {
   "id": "chapter12_binary-files-bytes-and-object-representation-2",
@@ -15316,7 +15316,7 @@ var ptx_lunr_docs = [
   "type": "Subsection",
   "number": "12.5.1",
   "title": "Writing bytes with <code class=\"code-inline tex2jax_ignore\">write()<\/code>",
-  "body": " Writing bytes with write()   #include <cstdint> #include <fstream> int main() { std::ofstream output_file{ \"numbers.bin\", std::ios::binary }; if (!output_file) { return 1; } std::int32_t value{1025}; output_file.write( reinterpret_cast<const char*>(&value), sizeof value ); return 0; }   The call copies the bytes occupied by value . It does not write the four characters 1025 . The exact byte sequence depends on the object representation used by the implementation.  "
+  "body": " Writing bytes with write()  The write() member function performs unformatted output. It copies a specified number of bytes from memory into the output stream. Its general form is:   output_file.write(pointer_to_bytes, byte_count);   The first argument identifies the first byte in memory to copy. The second argument specifies exactly how many bytes to copy. Unlike formatted output with << , write() does not convert an integer into decimal characters, add spaces, or add a newline. The program must define the binary format and write any separators or metadata that the format requires.   #include <cstdint> #include <fstream> int main() { std::ofstream output_file{ \"numbers.bin\", std::ios::binary }; if (!output_file) { return 1; } std::int32_t value{1025}; output_file.write( reinterpret_cast<const char*>(&value), sizeof value ); return 0; }   The call copies the bytes occupied by value . It does not write the four characters 1025 . The exact byte sequence depends on the object representation used by the implementation. The reinterpret_cast provides the byte address in the form that write() expects, while sizeof value supplies the number of bytes to copy. If the operation fails, the output stream records the failure in its state flags.  "
 },
 {
   "id": "chapter12_binary-input",
@@ -15325,14 +15325,23 @@ var ptx_lunr_docs = [
   "type": "Subsection",
   "number": "12.5.2",
   "title": "Reading bytes with <code class=\"code-inline tex2jax_ignore\">read()<\/code>",
-  "body": " Reading bytes with read()   #include <cstdint> #include <fstream> #include <iostream> int main() { std::ifstream input_file{ \"numbers.bin\", std::ios::binary }; if (!input_file) { return 1; } std::int32_t value{}; while (input_file.read( reinterpret_cast<char*>(&value), sizeof value )) { std::cout << value << '\\n'; } return 0; }   Placing read() in the loop condition ensures that the body runs only after a complete value has been read. A final incomplete record is not processed as if it were valid.  "
+  "body": " Reading bytes with read()  The read() member function performs unformatted input. It attempts to copy a specified number of bytes from the input stream into memory. Its general form is:   input_file.read(pointer_to_storage, byte_count);   The destination must provide enough storage for the requested number of bytes. Unlike formatted extraction with >> , read() does not skip whitespace, convert characters into a numeric value, or stop at a delimiter. It treats the requested data as a sequence of bytes.   #include <cstdint> #include <fstream> #include <iostream> int main() { std::ifstream input_file{ \"numbers.bin\", std::ios::binary }; if (!input_file) { return 1; } std::int32_t value{}; while (input_file.read( reinterpret_cast<char*>(&value), sizeof value )) { std::cout << value << '\\n'; } return 0; }   Placing read() in the loop condition ensures that the body runs only after a complete value has been read. A final incomplete record is not processed as if it were valid. The related gcount() member function reports how many bytes the most recent unformatted input operation actually transferred.  "
+},
+{
+  "id": "chapter12_binary-stream-member-functions",
+  "level": "2",
+  "url": "chapter12_binary-files-bytes-and-object-representation.html#chapter12_binary-stream-member-functions",
+  "type": "Subsection",
+  "number": "12.5.3",
+  "title": "Useful binary-stream member functions",
+  "body": " Useful binary-stream member functions  The objects named output_file and input_file are stream objects. They provide file operations as well as the stream-state and positioning operations inherited from their stream base classes. The following lists contain the most useful functions for this chapter; they are not complete reference lists.   Useful functions for an std::ofstream object       Function  Purpose  Category    open()  Opens a file after the stream object has been created.  File management    is_open()  Reports whether the stream is associated with an open file.  File management    close()  Closes the file and releases the stream's file connection.  File management    write()  Copies a specified number of bytes from memory to the file.  Binary output    put()  Writes one character to the output stream.  Unformatted output    flush()  Requests that buffered output be sent to the file.  Buffering    seekp() and tellp()  Moves to or reports the current output position.  Positioning      Useful functions for an std::ifstream object       Function  Purpose  Category    open()  Opens a file after the stream object has been created.  File management    is_open()  Reports whether the stream is associated with an open file.  File management    close()  Closes the file and releases the stream's file connection.  File management    read()  Copies a specified number of bytes from the file into memory.  Binary input    get() and getline()  Read one character or a sequence of characters from the stream.  Unformatted input    gcount()  Reports the number of characters transferred by the most recent unformatted input operation.  Input status    peek() and ignore()  Inspect the next character without removing it, or skip characters.  Input control    seekg() and tellg()  Moves to or reports the current input position.  Positioning     Both stream types also provide good() , eof() , fail() , bad() , clear() , and an implicit Boolean test such as if (!input_file) . These common operations report or modify the stream state. The insertion operator << is commonly used with output streams, while the extraction operator >> is commonly used with input streams.  The suffix in seekp() refers to the output position, while the suffix in seekg() refers to the input position. The letters come from put and get . Positioning is discussed in more detail in Section 12.6.  "
 },
 {
   "id": "chapter12_object-representation",
   "level": "2",
   "url": "chapter12_binary-files-bytes-and-object-representation.html#chapter12_object-representation",
   "type": "Subsection",
-  "number": "12.5.3",
+  "number": "12.5.4",
   "title": "Object representation is not automatically a file format",
   "body": " Object representation is not automatically a file format  C++ defines an object's object representation as the bytes occupied by its storage. Padding bytes may be present, and library-managed objects such as std::string can contain pointers or other implementation details. Copying raw object bytes is therefore not a general serialization strategy. Safe serialization is discussed in Section 12.7.  "
 },
@@ -16820,6 +16829,1779 @@ var ptx_lunr_docs = [
   "number": "13.13.4",
   "title": "Replace Inheritance with Composition.",
   "body": " Replace Inheritance with Composition   Design a LabeledText wrapper that contains a std::string and a label. Provide member functions to print the labeled text and report its length.  Explain in a short comment why composition is preferable to publicly inheriting from std::string for this design.   "
+},
+{
+  "id": "chapter14_ownership_and_object_lifetime",
+  "level": "1",
+  "url": "chapter14_ownership_and_object_lifetime.html",
+  "type": "Section",
+  "number": "14.1",
+  "title": "Ownership and Object Lifetime",
+  "body": " Ownership and Object Lifetime  Chapter 9 introduced pointers that store addresses and dynamic objects created with new . This chapter focuses on a related question: Who is responsible for releasing a dynamically allocated object? That responsibility is called ownership .  The address stored in a pointer does not answer that question. Two pointers may contain the same address, but only one of them should be responsible for releasing the object. Good C++ designs make ownership visible in the type or in a clearly documented interface.   A pointer does not automatically own its target  A raw pointer can point to an object without owning it. A raw pointer can also own a dynamically allocated object, but C++ does not record that ownership automatically. When a raw pointer owns memory created with new , the program must eventually release that memory with the matching form of delete .   Manual ownership with a raw pointer   #include <iostream> int main() { int* score_pointer = new int{95}; std::cout << *score_pointer << '\\n'; delete score_pointer; score_pointer = nullptr; return 0; }    The pointer owns the dynamically allocated integer only by convention. The call to delete releases the object, and assigning nullptr prevents the pointer from continuing to hold the address of the released object.    Problems caused by unclear ownership   Common raw-pointer ownership problems       Problem  What happens  Typical prevention    Memory leak  Allocated memory is never released.  Give ownership to an RAII object.    Double deletion  The same object is released more than once.  Give one clear owner to each resource.    Dangling pointer  A pointer is used after its target has been destroyed.  Ensure observers do not outlive their targets.     A reliable design distinguishes an owning pointer , which is responsible for a resource's lifetime, from a non-owning pointer , which merely observes an object owned elsewhere. The standard smart-pointer classes introduced in this chapter make that distinction visible in the type system.    Observing an object without owning it   #include <iostream> void print_score(const int* score_pointer) { if (score_pointer != nullptr) { std::cout << *score_pointer << '\\n'; } } int main() { int score{95}; print_score(&score); return 0; }   The function receives a non-owning pointer. It may inspect the integer, but it must not call delete because the integer belongs to main() and has automatic storage duration.    A practical ownership rule  Before writing new , identify the object that should own the result. If no object needs a dynamically allocated lifetime, prefer an ordinary local object. If one object should own the result, use std::unique_ptr . Use shared ownership only when more than one independent owner truly needs to control the lifetime.  This decision separates two ideas that beginners often combine: access describes how code reaches an object, while ownership describes who keeps that object alive and releases it. A raw pointer or reference can provide access without ownership.    Exercises   What does ownership mean in dynamic memory management?   The pointer contains a valid address. An address alone does not identify responsibility.  The program or object is responsible for the resource's lifetime. An owner must ensure that the resource is eventually released.  The object is always stored on the stack. Ownership can apply to dynamically allocated resources.  The pointer cannot be null. Nullability and ownership are different concepts.  The pointer's variable name determines ownership. Ownership comes from the program's design and resource-management type, not from a variable name.     Select all common problems caused by unclear raw-pointer ownership.   Memory leaks Memory can remain allocated without a responsible cleanup operation.  Double deletion Multiple apparent owners may release the same object.  Dangling pointers An observer may outlive the object it points to.  Automatic conversion of every pointer into a reference Pointer and reference rules are distinct.  Automatic extension of every object's lifetime Unclear ownership does not make objects live longer.     Which statement correctly describes a non-owning raw pointer?   It must always be followed by delete . Only an owner is responsible for deletion.  It can access an object whose lifetime is managed elsewhere. Non-owning pointers provide access without responsibility for lifetime.  It automatically extends the target's lifetime. A raw pointer does not manage lifetime.  It can never contain nullptr . Raw pointers may represent no target with nullptr .  It always stores a copy of the target object. A pointer stores an address, not an object copy.     Select all practices that make ownership clearer.   Give one clear owner responsibility for each resource. Clear ownership helps prevent leaks and double deletion.  Use an RAII type when an object should manage a resource. RAII connects cleanup to object lifetime.  Document when a function receives or transfers ownership. Ownership should be visible in the interface or its documentation.  Let every pointer call delete just to be safe. Deleting without ownership can cause undefined behavior.  Use the pointer's variable name as the only ownership record. Names alone do not enforce ownership.     Arrange the blocks to release a raw pointer safely and then clear it.   delete score_pointer;  score_pointer = nullptr;  delete &score_pointer;  score_pointer = 0;     "
+},
+{
+  "id": "chapter14_ownership_and_object_lifetime-2",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_ownership_and_object_lifetime-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Chapter 9 introduced pointers that store addresses and dynamic objects created with new . This chapter focuses on a related question: Who is responsible for releasing a dynamically allocated object? That responsibility is called ownership . "
+},
+{
+  "id": "chapter14_ownership_and_object_lifetime-3",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_ownership_and_object_lifetime-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The address stored in a pointer does not answer that question. Two pointers may contain the same address, but only one of them should be responsible for releasing the object. Good C++ designs make ownership visible in the type or in a clearly documented interface. "
+},
+{
+  "id": "chapter14_subsection_pointer_ownership",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_subsection_pointer_ownership",
+  "type": "Subsection",
+  "number": "14.1.1",
+  "title": "A pointer does not automatically own its target",
+  "body": " A pointer does not automatically own its target  A raw pointer can point to an object without owning it. A raw pointer can also own a dynamically allocated object, but C++ does not record that ownership automatically. When a raw pointer owns memory created with new , the program must eventually release that memory with the matching form of delete .   Manual ownership with a raw pointer   #include <iostream> int main() { int* score_pointer = new int{95}; std::cout << *score_pointer << '\\n'; delete score_pointer; score_pointer = nullptr; return 0; }    The pointer owns the dynamically allocated integer only by convention. The call to delete releases the object, and assigning nullptr prevents the pointer from continuing to hold the address of the released object.  "
+},
+{
+  "id": "chapter14_subsection_ownership_failures",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_subsection_ownership_failures",
+  "type": "Subsection",
+  "number": "14.1.2",
+  "title": "Problems caused by unclear ownership",
+  "body": " Problems caused by unclear ownership   Common raw-pointer ownership problems       Problem  What happens  Typical prevention    Memory leak  Allocated memory is never released.  Give ownership to an RAII object.    Double deletion  The same object is released more than once.  Give one clear owner to each resource.    Dangling pointer  A pointer is used after its target has been destroyed.  Ensure observers do not outlive their targets.     A reliable design distinguishes an owning pointer , which is responsible for a resource's lifetime, from a non-owning pointer , which merely observes an object owned elsewhere. The standard smart-pointer classes introduced in this chapter make that distinction visible in the type system.  "
+},
+{
+  "id": "chapter14_subsection_observing_existing_objects",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_subsection_observing_existing_objects",
+  "type": "Subsection",
+  "number": "14.1.3",
+  "title": "Observing an object without owning it",
+  "body": " Observing an object without owning it   #include <iostream> void print_score(const int* score_pointer) { if (score_pointer != nullptr) { std::cout << *score_pointer << '\\n'; } } int main() { int score{95}; print_score(&score); return 0; }   The function receives a non-owning pointer. It may inspect the integer, but it must not call delete because the integer belongs to main() and has automatic storage duration.  "
+},
+{
+  "id": "chapter14_subsection_ownership_design_rule",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#chapter14_subsection_ownership_design_rule",
+  "type": "Subsection",
+  "number": "14.1.4",
+  "title": "A practical ownership rule",
+  "body": " A practical ownership rule  Before writing new , identify the object that should own the result. If no object needs a dynamically allocated lifetime, prefer an ordinary local object. If one object should own the result, use std::unique_ptr . Use shared ownership only when more than one independent owner truly needs to control the lifetime.  This decision separates two ideas that beginners often combine: access describes how code reaches an object, while ownership describes who keeps that object alive and releases it. A raw pointer or reference can provide access without ownership.  "
+},
+{
+  "id": "exercises_chapter14_ownership",
+  "level": "2",
+  "url": "chapter14_ownership_and_object_lifetime.html#exercises_chapter14_ownership",
+  "type": "Exercises",
+  "number": "14.1.5",
+  "title": "Exercises",
+  "body": " Exercises   What does ownership mean in dynamic memory management?   The pointer contains a valid address. An address alone does not identify responsibility.  The program or object is responsible for the resource's lifetime. An owner must ensure that the resource is eventually released.  The object is always stored on the stack. Ownership can apply to dynamically allocated resources.  The pointer cannot be null. Nullability and ownership are different concepts.  The pointer's variable name determines ownership. Ownership comes from the program's design and resource-management type, not from a variable name.     Select all common problems caused by unclear raw-pointer ownership.   Memory leaks Memory can remain allocated without a responsible cleanup operation.  Double deletion Multiple apparent owners may release the same object.  Dangling pointers An observer may outlive the object it points to.  Automatic conversion of every pointer into a reference Pointer and reference rules are distinct.  Automatic extension of every object's lifetime Unclear ownership does not make objects live longer.     Which statement correctly describes a non-owning raw pointer?   It must always be followed by delete . Only an owner is responsible for deletion.  It can access an object whose lifetime is managed elsewhere. Non-owning pointers provide access without responsibility for lifetime.  It automatically extends the target's lifetime. A raw pointer does not manage lifetime.  It can never contain nullptr . Raw pointers may represent no target with nullptr .  It always stores a copy of the target object. A pointer stores an address, not an object copy.     Select all practices that make ownership clearer.   Give one clear owner responsibility for each resource. Clear ownership helps prevent leaks and double deletion.  Use an RAII type when an object should manage a resource. RAII connects cleanup to object lifetime.  Document when a function receives or transfers ownership. Ownership should be visible in the interface or its documentation.  Let every pointer call delete just to be safe. Deleting without ownership can cause undefined behavior.  Use the pointer's variable name as the only ownership record. Names alone do not enforce ownership.     Arrange the blocks to release a raw pointer safely and then clear it.   delete score_pointer;  score_pointer = nullptr;  delete &score_pointer;  score_pointer = 0;    "
+},
+{
+  "id": "chapter14_raii_resource_management",
+  "level": "1",
+  "url": "chapter14_raii_resource_management.html",
+  "type": "Section",
+  "number": "14.2",
+  "title": "RAII: Resource Acquisition Is Initialization",
+  "body": " RAII: Resource Acquisition Is Initialization   RAII stands for Resource Acquisition Is Initialization. It is a C++ design pattern in which an object acquires a resource during construction and releases that resource during destruction. Because a local object's destructor runs when the object leaves scope, the object's lifetime controls the resource's lifetime.   Scope controls resource lifetime  The resource does not have to be dynamic memory. An open file, a lock, or another system resource can be managed by an RAII object. File streams from Chapter 12 already use this pattern: the stream opens a file and its destructor closes the file.   An output file stream follows RAII   #include <fstream> void write_message() { std::ofstream output_file{\"message.txt\"}; if (output_file) { output_file << \"The file is managed by an RAII object.\\n\"; } } int main() { write_message(); return 0; }    When write_message() returns, output_file is destroyed automatically and the file is closed. The function does not need a separate cleanup path for normal return.    RAII prevents memory leaks  A raw pointer does not release its target automatically. An RAII object can own the target and release it in its destructor. The standard smart pointers used later in this chapter are library classes designed for exactly this purpose.   The RAII sequence       Stage  What happens  Benefit    Construction  The object acquires a resource.  The object begins in a usable state.    Use  The program uses the resource through the object.  Ownership remains visible and local.    Destruction  The object's destructor releases the resource.  Cleanup occurs automatically at scope exit.       RAII and failure  RAII is particularly valuable when an operation reports failure or throws an exception. Local RAII objects are still destroyed as the program leaves the scope. This is why RAII is a foundation of exception-safe C++ programs.  The goal is to acquire a resource only after construction succeeds and to make the destructor responsible for releasing it. Code that relies on a later manual cleanup statement is easier to break when there are multiple return paths or exceptions.  RAII does not mean that an operation can never fail. Opening a file can still fail, and allocating memory can still report failure. RAII means that once an object has successfully acquired a resource, the object's destruction performs the required cleanup even when control leaves the scope in an unusual way.  This pattern also makes ownership local and visible. A reader can inspect a function and see which object manages the resource instead of searching for a distant cleanup statement.    Exercises   What does RAII connect to a resource's lifetime?   The number of pointers in the program RAII is about object lifetime and resource ownership.  The resource's lifetime to the lifetime of an object Construction acquires and destruction releases the resource.  The resource's lifetime to the program's source-code length Source length does not manage resources.  Every resource to global storage RAII commonly uses local objects and scope.  The resource's lifetime to the number of functions in the program RAII connects resources to object lifetime, not program size.     Select all resources that can be managed with RAII objects.   Dynamically allocated memory Smart pointers apply RAII to memory.  Open files File streams close files during destruction.  Locks Lock-guard objects release locks when their scopes end.  A variable name stored in the source code A source-code name is not a runtime resource.  A comment in the source code Comments do not acquire or release runtime resources.     When does an RAII object's cleanup normally occur?   Only when the programmer writes a separate cleanup function RAII uses the object's destructor.  When the object is destroyed, often as its scope ends Destruction releases the resource automatically.  Only when the operating system shuts down RAII commonly performs cleanup at ordinary scope boundaries.  When the object is copied Copying is not the normal cleanup event.  Before the object is constructed Construction acquires; destruction releases.     Select all reasons RAII helps make programs safer.   Cleanup occurs on ordinary scope exit. Destructors run when local objects leave scope.  Cleanup also occurs while an exception leaves a scope. Stack unwinding destroys local RAII objects.  Ownership is represented by an object with a destructor. The resource manager is visible in the program structure.  RAII guarantees that opening every file succeeds. RAII manages cleanup; it does not guarantee external operations succeed.  RAII eliminates the need to check operation results. Programs still need to handle failures.     Arrange the blocks so a file stream is created before it is used.   std::ofstream output_file{\"report.txt\"};  if (output_file) {  output_file << \"Ready\\n\";  }  output_file << \"Ready\\n\";     "
+},
+{
+  "id": "chapter14_raii_resource_management-2",
+  "level": "2",
+  "url": "chapter14_raii_resource_management.html#chapter14_raii_resource_management-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": " RAII stands for Resource Acquisition Is Initialization. It is a C++ design pattern in which an object acquires a resource during construction and releases that resource during destruction. Because a local object's destructor runs when the object leaves scope, the object's lifetime controls the resource's lifetime. "
+},
+{
+  "id": "chapter14_subsection_raii_lifetime",
+  "level": "2",
+  "url": "chapter14_raii_resource_management.html#chapter14_subsection_raii_lifetime",
+  "type": "Subsection",
+  "number": "14.2.1",
+  "title": "Scope controls resource lifetime",
+  "body": " Scope controls resource lifetime  The resource does not have to be dynamic memory. An open file, a lock, or another system resource can be managed by an RAII object. File streams from Chapter 12 already use this pattern: the stream opens a file and its destructor closes the file.   An output file stream follows RAII   #include <fstream> void write_message() { std::ofstream output_file{\"message.txt\"}; if (output_file) { output_file << \"The file is managed by an RAII object.\\n\"; } } int main() { write_message(); return 0; }    When write_message() returns, output_file is destroyed automatically and the file is closed. The function does not need a separate cleanup path for normal return.  "
+},
+{
+  "id": "chapter14_subsection_raii_dynamic_memory",
+  "level": "2",
+  "url": "chapter14_raii_resource_management.html#chapter14_subsection_raii_dynamic_memory",
+  "type": "Subsection",
+  "number": "14.2.2",
+  "title": "RAII prevents memory leaks",
+  "body": " RAII prevents memory leaks  A raw pointer does not release its target automatically. An RAII object can own the target and release it in its destructor. The standard smart pointers used later in this chapter are library classes designed for exactly this purpose.   The RAII sequence       Stage  What happens  Benefit    Construction  The object acquires a resource.  The object begins in a usable state.    Use  The program uses the resource through the object.  Ownership remains visible and local.    Destruction  The object's destructor releases the resource.  Cleanup occurs automatically at scope exit.     "
+},
+{
+  "id": "chapter14_subsection_raii_exceptions",
+  "level": "2",
+  "url": "chapter14_raii_resource_management.html#chapter14_subsection_raii_exceptions",
+  "type": "Subsection",
+  "number": "14.2.3",
+  "title": "RAII and failure",
+  "body": " RAII and failure  RAII is particularly valuable when an operation reports failure or throws an exception. Local RAII objects are still destroyed as the program leaves the scope. This is why RAII is a foundation of exception-safe C++ programs.  The goal is to acquire a resource only after construction succeeds and to make the destructor responsible for releasing it. Code that relies on a later manual cleanup statement is easier to break when there are multiple return paths or exceptions.  RAII does not mean that an operation can never fail. Opening a file can still fail, and allocating memory can still report failure. RAII means that once an object has successfully acquired a resource, the object's destruction performs the required cleanup even when control leaves the scope in an unusual way.  This pattern also makes ownership local and visible. A reader can inspect a function and see which object manages the resource instead of searching for a distant cleanup statement.  "
+},
+{
+  "id": "exercises_chapter14_raii",
+  "level": "2",
+  "url": "chapter14_raii_resource_management.html#exercises_chapter14_raii",
+  "type": "Exercises",
+  "number": "14.2.4",
+  "title": "Exercises",
+  "body": " Exercises   What does RAII connect to a resource's lifetime?   The number of pointers in the program RAII is about object lifetime and resource ownership.  The resource's lifetime to the lifetime of an object Construction acquires and destruction releases the resource.  The resource's lifetime to the program's source-code length Source length does not manage resources.  Every resource to global storage RAII commonly uses local objects and scope.  The resource's lifetime to the number of functions in the program RAII connects resources to object lifetime, not program size.     Select all resources that can be managed with RAII objects.   Dynamically allocated memory Smart pointers apply RAII to memory.  Open files File streams close files during destruction.  Locks Lock-guard objects release locks when their scopes end.  A variable name stored in the source code A source-code name is not a runtime resource.  A comment in the source code Comments do not acquire or release runtime resources.     When does an RAII object's cleanup normally occur?   Only when the programmer writes a separate cleanup function RAII uses the object's destructor.  When the object is destroyed, often as its scope ends Destruction releases the resource automatically.  Only when the operating system shuts down RAII commonly performs cleanup at ordinary scope boundaries.  When the object is copied Copying is not the normal cleanup event.  Before the object is constructed Construction acquires; destruction releases.     Select all reasons RAII helps make programs safer.   Cleanup occurs on ordinary scope exit. Destructors run when local objects leave scope.  Cleanup also occurs while an exception leaves a scope. Stack unwinding destroys local RAII objects.  Ownership is represented by an object with a destructor. The resource manager is visible in the program structure.  RAII guarantees that opening every file succeeds. RAII manages cleanup; it does not guarantee external operations succeed.  RAII eliminates the need to check operation results. Programs still need to handle failures.     Arrange the blocks so a file stream is created before it is used.   std::ofstream output_file{\"report.txt\"};  if (output_file) {  output_file << \"Ready\\n\";  }  output_file << \"Ready\\n\";    "
+},
+{
+  "id": "chapter14_unique_ptr_exclusive_ownership",
+  "level": "1",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html",
+  "type": "Section",
+  "number": "14.3",
+  "title": "Exclusive Ownership with <code class=\"code-inline tex2jax_ignore\">std::unique_ptr<\/code>",
+  "body": " Exclusive Ownership with std::unique_ptr   std::unique_ptr is an RAII object that has exclusive ownership of a dynamically allocated object. When the unique_ptr is destroyed, it automatically releases the object it owns. The class is defined in the <memory> header.  In the example below, std::make_unique<int>(95) creates the integer in dynamic storage, commonly called the heap or free store. The local variable score_pointer is a small automatic object that holds the ownership handle. These are two different objects with two different lifetimes: the local smart pointer is destroyed when its scope ends, and that destruction releases the dynamically allocated integer.   Creating a unique owner   Creating and using a uniquely owned integer   #include <iostream> #include <memory> int main() { std::unique_ptr<int> score_pointer = std::make_unique<int>(95); std::cout << *score_pointer << '\\n'; std::cout << score_pointer.get() << '\\n'; return 0; }     std::make_unique<int>(95) creates an integer and returns a unique_ptr that owns it. The dereference operator accesses the integer, and get() returns a non-owning raw pointer to the same object. Calling get() does not transfer ownership.  Prefer make_unique() to writing new directly. It combines allocation and ownership construction in one expression, so the program does not temporarily hold an unprotected owning raw pointer. The pointer can be empty, so code should test it before dereferencing it when a previous move or reset() may have removed its object.  The following visualization separates the local owner from the dynamically allocated integer. Step through the program and notice that the pointer variable and the owned object occupy different storage locations.     Useful unique_ptr operations   Common operations on a std::unique_ptr      Operation  Purpose   *pointer Accesses the owned object.  pointer->member Accesses a member of an owned class or structure object.  pointer.get() Returns a non-owning raw pointer without changing ownership.  pointer.reset() Releases the current object and becomes empty.  pointer.reset(new_pointer) Replaces the owned object with a new raw pointer that it assumes ownership of.  pointer.release() Gives up ownership and returns a raw pointer; the caller becomes responsible for deletion.  if (pointer) Tests whether the pointer currently owns an object.     release() should be used only when an interface explicitly requires a raw owning pointer. In ordinary modern C++ code, make_unique() , reset() , and automatic destruction are safer choices.    Exclusive ownership means no copying  A unique_ptr cannot be copied because copying would create two owners of one object. Ownership can be transferred with a move operation, which is covered in the next section.   The owner releases the object at scope exit   #include <iostream> #include <memory> void print_owned_value() { auto value_pointer = std::make_unique<int>(42); std::cout << *value_pointer << '\\n'; } int main() { print_owned_value(); return 0; }    When print_owned_value() returns, the local unique_ptr is destroyed and releases the integer. No explicit delete statement is needed.  This is the central benefit of exclusive ownership: the cleanup rule follows ordinary scope rules. The function can have several return paths, and the smart pointer still releases the object exactly once.    Exercises   What is the ownership rule for std::unique_ptr ?   It always shares ownership with every raw pointer. A raw pointer returned by get() does not own the object.  One unique_ptr owns an object at a time. Exclusive ownership prevents two unique owners from deleting the same object.  It never releases its object. Its destructor releases the owned object.  It can always be copied freely. Copying would violate exclusive ownership.  It makes every raw pointer to the object an owner. A raw pointer can observe the object without owning it.     Select all true statements about std::unique_ptr .   It releases its object automatically when destroyed. This is its RAII behavior.  get() returns a non-owning raw pointer. The unique_ptr remains the owner.  It can be empty. A default-constructed or moved-from unique pointer can be null.  It can be copied without changing ownership. Ownership must be transferred by moving.  It requires the program to call delete at scope exit. Its destructor performs the required cleanup automatically.     Where is the integer created by std::make_unique<int>(95) normally stored?   Inside the source-code file Source code describes the operation but does not store the runtime object.  In dynamic storage, commonly called the heap or free store make_unique creates the managed object dynamically.  Inside the unique_ptr variable itself The smart pointer stores an ownership handle; the managed object is separate.  In a CPU register for the entire program The object has a normal dynamic-storage lifetime.  In read-only program code The integer is a writable runtime object.     Select all events that can cause a unique_ptr to release its currently owned object.   The unique_ptr is destroyed at the end of its scope. Destruction performs RAII cleanup.  pointer.reset() is called. reset() releases the current object.  The pointer is moved into another unique_ptr . The source gives up ownership during the move.  A raw pointer returned by get() is copied. Copying an observer does not change ownership.  The owned integer is printed with std::cout . Accessing an object does not release it.     Arrange the blocks to create and use a unique_ptr .   auto value_pointer = std::make_unique<int>(42);  std::cout << *value_pointer << '\\n';  delete value_pointer;  std::cout << value_pointer << '\\n';     "
+},
+{
+  "id": "chapter14_unique_ptr_exclusive_ownership-2",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#chapter14_unique_ptr_exclusive_ownership-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": " std::unique_ptr is an RAII object that has exclusive ownership of a dynamically allocated object. When the unique_ptr is destroyed, it automatically releases the object it owns. The class is defined in the <memory> header. "
+},
+{
+  "id": "chapter14_unique_ptr_exclusive_ownership-3",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#chapter14_unique_ptr_exclusive_ownership-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "In the example below, std::make_unique<int>(95) creates the integer in dynamic storage, commonly called the heap or free store. The local variable score_pointer is a small automatic object that holds the ownership handle. These are two different objects with two different lifetimes: the local smart pointer is destroyed when its scope ends, and that destruction releases the dynamically allocated integer. "
+},
+{
+  "id": "chapter14_subsection_make_unique",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_make_unique",
+  "type": "Subsection",
+  "number": "14.3.1",
+  "title": "Creating a unique owner",
+  "body": " Creating a unique owner   Creating and using a uniquely owned integer   #include <iostream> #include <memory> int main() { std::unique_ptr<int> score_pointer = std::make_unique<int>(95); std::cout << *score_pointer << '\\n'; std::cout << score_pointer.get() << '\\n'; return 0; }     std::make_unique<int>(95) creates an integer and returns a unique_ptr that owns it. The dereference operator accesses the integer, and get() returns a non-owning raw pointer to the same object. Calling get() does not transfer ownership.  Prefer make_unique() to writing new directly. It combines allocation and ownership construction in one expression, so the program does not temporarily hold an unprotected owning raw pointer. The pointer can be empty, so code should test it before dereferencing it when a previous move or reset() may have removed its object.  The following visualization separates the local owner from the dynamically allocated integer. Step through the program and notice that the pointer variable and the owned object occupy different storage locations.   "
+},
+{
+  "id": "chapter14_subsection_unique_ptr_operations",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_unique_ptr_operations",
+  "type": "Subsection",
+  "number": "14.3.2",
+  "title": "Useful <code class=\"code-inline tex2jax_ignore\">unique_ptr<\/code> operations",
+  "body": " Useful unique_ptr operations   Common operations on a std::unique_ptr      Operation  Purpose   *pointer Accesses the owned object.  pointer->member Accesses a member of an owned class or structure object.  pointer.get() Returns a non-owning raw pointer without changing ownership.  pointer.reset() Releases the current object and becomes empty.  pointer.reset(new_pointer) Replaces the owned object with a new raw pointer that it assumes ownership of.  pointer.release() Gives up ownership and returns a raw pointer; the caller becomes responsible for deletion.  if (pointer) Tests whether the pointer currently owns an object.     release() should be used only when an interface explicitly requires a raw owning pointer. In ordinary modern C++ code, make_unique() , reset() , and automatic destruction are safer choices.  "
+},
+{
+  "id": "chapter14_subsection_unique_ptr_no_copy",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_unique_ptr_no_copy",
+  "type": "Subsection",
+  "number": "14.3.3",
+  "title": "Exclusive ownership means no copying",
+  "body": " Exclusive ownership means no copying  A unique_ptr cannot be copied because copying would create two owners of one object. Ownership can be transferred with a move operation, which is covered in the next section.   The owner releases the object at scope exit   #include <iostream> #include <memory> void print_owned_value() { auto value_pointer = std::make_unique<int>(42); std::cout << *value_pointer << '\\n'; } int main() { print_owned_value(); return 0; }    When print_owned_value() returns, the local unique_ptr is destroyed and releases the integer. No explicit delete statement is needed.  This is the central benefit of exclusive ownership: the cleanup rule follows ordinary scope rules. The function can have several return paths, and the smart pointer still releases the object exactly once.  "
+},
+{
+  "id": "exercises_chapter14_unique_ptr",
+  "level": "2",
+  "url": "chapter14_unique_ptr_exclusive_ownership.html#exercises_chapter14_unique_ptr",
+  "type": "Exercises",
+  "number": "14.3.4",
+  "title": "Exercises",
+  "body": " Exercises   What is the ownership rule for std::unique_ptr ?   It always shares ownership with every raw pointer. A raw pointer returned by get() does not own the object.  One unique_ptr owns an object at a time. Exclusive ownership prevents two unique owners from deleting the same object.  It never releases its object. Its destructor releases the owned object.  It can always be copied freely. Copying would violate exclusive ownership.  It makes every raw pointer to the object an owner. A raw pointer can observe the object without owning it.     Select all true statements about std::unique_ptr .   It releases its object automatically when destroyed. This is its RAII behavior.  get() returns a non-owning raw pointer. The unique_ptr remains the owner.  It can be empty. A default-constructed or moved-from unique pointer can be null.  It can be copied without changing ownership. Ownership must be transferred by moving.  It requires the program to call delete at scope exit. Its destructor performs the required cleanup automatically.     Where is the integer created by std::make_unique<int>(95) normally stored?   Inside the source-code file Source code describes the operation but does not store the runtime object.  In dynamic storage, commonly called the heap or free store make_unique creates the managed object dynamically.  Inside the unique_ptr variable itself The smart pointer stores an ownership handle; the managed object is separate.  In a CPU register for the entire program The object has a normal dynamic-storage lifetime.  In read-only program code The integer is a writable runtime object.     Select all events that can cause a unique_ptr to release its currently owned object.   The unique_ptr is destroyed at the end of its scope. Destruction performs RAII cleanup.  pointer.reset() is called. reset() releases the current object.  The pointer is moved into another unique_ptr . The source gives up ownership during the move.  A raw pointer returned by get() is copied. Copying an observer does not change ownership.  The owned integer is printed with std::cout . Accessing an object does not release it.     Arrange the blocks to create and use a unique_ptr .   auto value_pointer = std::make_unique<int>(42);  std::cout << *value_pointer << '\\n';  delete value_pointer;  std::cout << value_pointer << '\\n';    "
+},
+{
+  "id": "chapter14_moving_ownership",
+  "level": "1",
+  "url": "chapter14_moving_ownership.html",
+  "type": "Section",
+  "number": "14.4",
+  "title": "Moving Ownership",
+  "body": " Moving Ownership  A std::unique_ptr cannot be copied, but its ownership can be transferred. A move transfers the managed object's ownership from one unique_ptr to another. The standard library function std::move() expresses that transfer and is declared in <utility> .   Transferring exclusive ownership   Moving an owned object to another pointer   #include <iostream> #include <memory> #include <utility> int main() { auto first_pointer = std::make_unique<int>(42); auto second_pointer = std::move(first_pointer); std::cout << (first_pointer == nullptr) << '\\n'; std::cout << *second_pointer << '\\n'; return 0; }    After the move, second_pointer owns the integer and first_pointer is empty. The object itself was not copied; ownership of the object was transferred.  A move is useful because a dynamically allocated object can remain in the same dynamic storage while the ownership handle changes. The program transfers responsibility, not the integer's value and not necessarily the object's address. This is why moving a unique_ptr is inexpensive even when the owned object is large.  The source remains a valid smart-pointer object after the move, but its state is usually empty. Testing it against nullptr is safe; dereferencing it is not safe unless it has since been assigned a new object.     Moving ownership into and out of functions  A function that takes a unique_ptr by value is accepting ownership. The caller must move its pointer into the function. A function can also return a unique_ptr ; the returned value transfers ownership to the caller.   A function can receive and return ownership   #include <iostream> #include <memory> void print_and_release(std::unique_ptr<int> value_pointer) { std::cout << *value_pointer << '\\n'; } std::unique_ptr<int> create_value_pointer() { return std::make_unique<int>(84); } int main() { auto first_pointer = create_value_pointer(); print_and_release(std::move(first_pointer)); return 0; }    The function named print_and_release() becomes the owner of the pointer passed to it. When the function ends, its parameter is destroyed and the integer is released. In contrast, create_value_pointer() returns ownership to its caller.    Using a moved-from pointer  A moved-from unique_ptr remains a valid object, but it normally contains nullptr . It can be tested, assigned a new owner, or reset. The program must not dereference it until it owns another object.   std::move() does not move bytes by itself. It marks an object as eligible for a move operation. The destination type decides how the ownership transfer is performed.    Exercises   What happens after second = std::move(first) when both are unique pointers?   Both pointers own independent copies. Unique pointers cannot copy their owned object.  second owns the object and first is normally empty. The operation transfers exclusive ownership.  The object is deleted immediately. A move transfers ownership rather than deleting the object.  first becomes a shared pointer. The pointer type does not change during a move.  The destination receives a copy while the source remains the owner. A move transfers ownership instead of creating a second owner.     Select all correct statements about moving a unique_ptr .   The destination becomes the owner. Ownership is transferred to the destination.  The source must not be dereferenced unless it owns another object. A moved-from unique pointer is normally empty.  A function returning a unique pointer can transfer ownership to its caller. Return values support ownership transfer.  Moving creates a second owner. That would violate exclusive ownership.  The source should always be dereferenced after the move. A moved-from unique pointer is normally empty.     What is the usual state of a unique_ptr after its ownership is moved away?   It owns a second copy of the object. Moving does not create a second owner.  It remains valid but is normally empty. A moved-from smart pointer can be tested and reused but should not be dereferenced without an object.  It automatically becomes a shared_ptr . The pointer's type does not change.  It becomes a raw pointer. A move preserves the smart-pointer type.  It always deletes the managed object. Moving transfers ownership rather than deleting the object.     Select all operations that can transfer unique_ptr ownership.   Move assignment Move assignment transfers ownership to an existing pointer.  Returning a unique_ptr from a function The returned value can transfer ownership to the caller.  Passing a unique_ptr by value with std::move The function receives ownership.  Copy assignment Unique pointers cannot be copied.  Copying the raw address returned by get() A raw address does not transfer smart-pointer ownership.     Arrange the blocks to transfer ownership.   auto first_pointer = std::make_unique<int>(42);  auto second_pointer = std::move(first_pointer);  std::cout << *second_pointer << '\\n';  auto second_pointer = first_pointer;     "
+},
+{
+  "id": "chapter14_moving_ownership-2",
+  "level": "2",
+  "url": "chapter14_moving_ownership.html#chapter14_moving_ownership-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A std::unique_ptr cannot be copied, but its ownership can be transferred. A move transfers the managed object's ownership from one unique_ptr to another. The standard library function std::move() expresses that transfer and is declared in <utility> . "
+},
+{
+  "id": "chapter14_subsection_unique_ptr_move",
+  "level": "2",
+  "url": "chapter14_moving_ownership.html#chapter14_subsection_unique_ptr_move",
+  "type": "Subsection",
+  "number": "14.4.1",
+  "title": "Transferring exclusive ownership",
+  "body": " Transferring exclusive ownership   Moving an owned object to another pointer   #include <iostream> #include <memory> #include <utility> int main() { auto first_pointer = std::make_unique<int>(42); auto second_pointer = std::move(first_pointer); std::cout << (first_pointer == nullptr) << '\\n'; std::cout << *second_pointer << '\\n'; return 0; }    After the move, second_pointer owns the integer and first_pointer is empty. The object itself was not copied; ownership of the object was transferred.  A move is useful because a dynamically allocated object can remain in the same dynamic storage while the ownership handle changes. The program transfers responsibility, not the integer's value and not necessarily the object's address. This is why moving a unique_ptr is inexpensive even when the owned object is large.  The source remains a valid smart-pointer object after the move, but its state is usually empty. Testing it against nullptr is safe; dereferencing it is not safe unless it has since been assigned a new object.   "
+},
+{
+  "id": "chapter14_subsection_move_function_parameters",
+  "level": "2",
+  "url": "chapter14_moving_ownership.html#chapter14_subsection_move_function_parameters",
+  "type": "Subsection",
+  "number": "14.4.2",
+  "title": "Moving ownership into and out of functions",
+  "body": " Moving ownership into and out of functions  A function that takes a unique_ptr by value is accepting ownership. The caller must move its pointer into the function. A function can also return a unique_ptr ; the returned value transfers ownership to the caller.   A function can receive and return ownership   #include <iostream> #include <memory> void print_and_release(std::unique_ptr<int> value_pointer) { std::cout << *value_pointer << '\\n'; } std::unique_ptr<int> create_value_pointer() { return std::make_unique<int>(84); } int main() { auto first_pointer = create_value_pointer(); print_and_release(std::move(first_pointer)); return 0; }    The function named print_and_release() becomes the owner of the pointer passed to it. When the function ends, its parameter is destroyed and the integer is released. In contrast, create_value_pointer() returns ownership to its caller.  "
+},
+{
+  "id": "chapter14_subsection_moved_from_unique_ptr",
+  "level": "2",
+  "url": "chapter14_moving_ownership.html#chapter14_subsection_moved_from_unique_ptr",
+  "type": "Subsection",
+  "number": "14.4.3",
+  "title": "Using a moved-from pointer",
+  "body": " Using a moved-from pointer  A moved-from unique_ptr remains a valid object, but it normally contains nullptr . It can be tested, assigned a new owner, or reset. The program must not dereference it until it owns another object.   std::move() does not move bytes by itself. It marks an object as eligible for a move operation. The destination type decides how the ownership transfer is performed.  "
+},
+{
+  "id": "exercises_chapter14_moving_ownership",
+  "level": "2",
+  "url": "chapter14_moving_ownership.html#exercises_chapter14_moving_ownership",
+  "type": "Exercises",
+  "number": "14.4.4",
+  "title": "Exercises",
+  "body": " Exercises   What happens after second = std::move(first) when both are unique pointers?   Both pointers own independent copies. Unique pointers cannot copy their owned object.  second owns the object and first is normally empty. The operation transfers exclusive ownership.  The object is deleted immediately. A move transfers ownership rather than deleting the object.  first becomes a shared pointer. The pointer type does not change during a move.  The destination receives a copy while the source remains the owner. A move transfers ownership instead of creating a second owner.     Select all correct statements about moving a unique_ptr .   The destination becomes the owner. Ownership is transferred to the destination.  The source must not be dereferenced unless it owns another object. A moved-from unique pointer is normally empty.  A function returning a unique pointer can transfer ownership to its caller. Return values support ownership transfer.  Moving creates a second owner. That would violate exclusive ownership.  The source should always be dereferenced after the move. A moved-from unique pointer is normally empty.     What is the usual state of a unique_ptr after its ownership is moved away?   It owns a second copy of the object. Moving does not create a second owner.  It remains valid but is normally empty. A moved-from smart pointer can be tested and reused but should not be dereferenced without an object.  It automatically becomes a shared_ptr . The pointer's type does not change.  It becomes a raw pointer. A move preserves the smart-pointer type.  It always deletes the managed object. Moving transfers ownership rather than deleting the object.     Select all operations that can transfer unique_ptr ownership.   Move assignment Move assignment transfers ownership to an existing pointer.  Returning a unique_ptr from a function The returned value can transfer ownership to the caller.  Passing a unique_ptr by value with std::move The function receives ownership.  Copy assignment Unique pointers cannot be copied.  Copying the raw address returned by get() A raw address does not transfer smart-pointer ownership.     Arrange the blocks to transfer ownership.   auto first_pointer = std::make_unique<int>(42);  auto second_pointer = std::move(first_pointer);  std::cout << *second_pointer << '\\n';  auto second_pointer = first_pointer;    "
+},
+{
+  "id": "chapter14_dynamic_arrays_and_smart_pointers",
+  "level": "1",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html",
+  "type": "Section",
+  "number": "14.5",
+  "title": "Dynamic Arrays and Smart Pointers",
+  "body": " Dynamic Arrays and Smart Pointers  A std::unique_ptr can own a dynamically allocated array. The array form uses std::make_unique<T[]>(size) , and the resulting pointer can be indexed with operator[] . Its destructor automatically uses the correct array cleanup operation.  The array's elements are also in dynamic storage, and the smart pointer owns the entire allocation rather than one individual element. The program must keep the element count separately because std::unique_ptr<T[]> does not provide a size() member. For a resizable collection, std::vector is usually a better abstraction.   Owning a dynamic array   A uniquely owned dynamic array   #include <iostream> #include <memory> int main() { std::size_t count{4}; auto scores = std::make_unique<int[]>(count); for (std::size_t index{0}; index < count; ++index) { scores[index] = static_cast<int>((index + 1) * 10); } for (std::size_t index{0}; index < count; ++index) { std::cout << scores[index] << '\\n'; } return 0; }    The array is released automatically when scores leaves scope. The owning pointer knows that it manages an array and applies the appropriate cleanup operation. The program does not write delete[] scores .    Choosing between an array pointer and a vector   Choosing a dynamic collection       Choice  Strength  Use when...    std::vector<T>  Manages size and storage as a collection.  The program needs a general-purpose resizable sequence.    std::unique_ptr<T[]>  Provides exclusive ownership of a fixed-size dynamic array.  An interface specifically requires an array allocation.    Raw T*  Provides an address but no automatic ownership.  The pointer is a non-owning view or interoperates with legacy code.     For most new application code, std::vector is the clearest choice for a dynamic collection. A unique_ptr array is useful when the program needs exclusive ownership of an array specifically or when it is adapting an interface that expects array storage.    Array size and bounds  A unique_ptr<T[]> does not remember the array's length. The program must preserve the count separately and use it consistently. Unlike std::vector , the pointer does not provide a size() member function or bounds checking.  Smart ownership prevents a memory leak, but it does not make every access safe. The program still has to validate the count and index, and it should use a container such as std::vector when the collection needs automatic size tracking or growth.    Exercises   Which expression creates an exclusively owned dynamic array of five integers?   std::make_unique<int>(5) This creates one integer initialized with 5.  std::make_unique<int[]>(5) The empty brackets identify the array form.  std::make_shared<int[]>(5) This question asks specifically for exclusive ownership.  new int(5) Parentheses create one integer, not an array.  std::make_unique<int>(5) creates five integers. The non-array form creates one integer.     Select all true statements about std::unique_ptr<int[]> .   It can be indexed with operator[] . The array specialization supports indexed access.  The pointer does not provide the array length. The program must store the count separately.  Its destructor releases the array automatically. It applies RAII to the dynamic array.  It performs bounds checking like vector::at() . Indexed access does not automatically check bounds.  It automatically grows when an index reaches the current count. A unique pointer array has a fixed allocated size.     Why must a program store the count separately for a std::unique_ptr<T[]> ?   The array cannot be indexed. The array specialization supports indexed access.  The smart pointer does not provide a size() member. The program must track the number of elements itself.  The array is stored in read-only memory. The elements can be modified when the pointer type permits it.  unique_ptr always creates exactly one element. The array form creates the requested number of elements.  The count is required only for calling delete . The smart pointer performs cleanup; the count is needed for safe access.     Select all accurate comparisons between a dynamic array pointer and a vector.   A vector tracks its size. std::vector provides size() .  A vector can grow as elements are added. Growth is one of a vector's main conveniences.  A unique pointer array provides exclusive ownership. The array remains under one smart pointer's ownership.  operator[] automatically checks bounds for both types. Use checked access such as vector::at() when needed.  A unique pointer array automatically grows when it is full. Its allocated size is fixed.     Arrange the blocks to create and fill a uniquely owned array.   auto values = std::make_unique<int[]>(3);  values[0] = 10;  values[1] = 20;  values[2] = 30;  delete[] values;     "
+},
+{
+  "id": "chapter14_dynamic_arrays_and_smart_pointers-2",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_dynamic_arrays_and_smart_pointers-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A std::unique_ptr can own a dynamically allocated array. The array form uses std::make_unique<T[]>(size) , and the resulting pointer can be indexed with operator[] . Its destructor automatically uses the correct array cleanup operation. "
+},
+{
+  "id": "chapter14_dynamic_arrays_and_smart_pointers-3",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_dynamic_arrays_and_smart_pointers-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The array's elements are also in dynamic storage, and the smart pointer owns the entire allocation rather than one individual element. The program must keep the element count separately because std::unique_ptr<T[]> does not provide a size() member. For a resizable collection, std::vector is usually a better abstraction. "
+},
+{
+  "id": "chapter14_subsection_unique_ptr_array",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_unique_ptr_array",
+  "type": "Subsection",
+  "number": "14.5.1",
+  "title": "Owning a dynamic array",
+  "body": " Owning a dynamic array   A uniquely owned dynamic array   #include <iostream> #include <memory> int main() { std::size_t count{4}; auto scores = std::make_unique<int[]>(count); for (std::size_t index{0}; index < count; ++index) { scores[index] = static_cast<int>((index + 1) * 10); } for (std::size_t index{0}; index < count; ++index) { std::cout << scores[index] << '\\n'; } return 0; }    The array is released automatically when scores leaves scope. The owning pointer knows that it manages an array and applies the appropriate cleanup operation. The program does not write delete[] scores .  "
+},
+{
+  "id": "chapter14_subsection_array_choice",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_array_choice",
+  "type": "Subsection",
+  "number": "14.5.2",
+  "title": "Choosing between an array pointer and a vector",
+  "body": " Choosing between an array pointer and a vector   Choosing a dynamic collection       Choice  Strength  Use when...    std::vector<T>  Manages size and storage as a collection.  The program needs a general-purpose resizable sequence.    std::unique_ptr<T[]>  Provides exclusive ownership of a fixed-size dynamic array.  An interface specifically requires an array allocation.    Raw T*  Provides an address but no automatic ownership.  The pointer is a non-owning view or interoperates with legacy code.     For most new application code, std::vector is the clearest choice for a dynamic collection. A unique_ptr array is useful when the program needs exclusive ownership of an array specifically or when it is adapting an interface that expects array storage.  "
+},
+{
+  "id": "chapter14_subsection_array_bounds",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_array_bounds",
+  "type": "Subsection",
+  "number": "14.5.3",
+  "title": "Array size and bounds",
+  "body": " Array size and bounds  A unique_ptr<T[]> does not remember the array's length. The program must preserve the count separately and use it consistently. Unlike std::vector , the pointer does not provide a size() member function or bounds checking.  Smart ownership prevents a memory leak, but it does not make every access safe. The program still has to validate the count and index, and it should use a container such as std::vector when the collection needs automatic size tracking or growth.  "
+},
+{
+  "id": "exercises_chapter14_dynamic_arrays",
+  "level": "2",
+  "url": "chapter14_dynamic_arrays_and_smart_pointers.html#exercises_chapter14_dynamic_arrays",
+  "type": "Exercises",
+  "number": "14.5.4",
+  "title": "Exercises",
+  "body": " Exercises   Which expression creates an exclusively owned dynamic array of five integers?   std::make_unique<int>(5) This creates one integer initialized with 5.  std::make_unique<int[]>(5) The empty brackets identify the array form.  std::make_shared<int[]>(5) This question asks specifically for exclusive ownership.  new int(5) Parentheses create one integer, not an array.  std::make_unique<int>(5) creates five integers. The non-array form creates one integer.     Select all true statements about std::unique_ptr<int[]> .   It can be indexed with operator[] . The array specialization supports indexed access.  The pointer does not provide the array length. The program must store the count separately.  Its destructor releases the array automatically. It applies RAII to the dynamic array.  It performs bounds checking like vector::at() . Indexed access does not automatically check bounds.  It automatically grows when an index reaches the current count. A unique pointer array has a fixed allocated size.     Why must a program store the count separately for a std::unique_ptr<T[]> ?   The array cannot be indexed. The array specialization supports indexed access.  The smart pointer does not provide a size() member. The program must track the number of elements itself.  The array is stored in read-only memory. The elements can be modified when the pointer type permits it.  unique_ptr always creates exactly one element. The array form creates the requested number of elements.  The count is required only for calling delete . The smart pointer performs cleanup; the count is needed for safe access.     Select all accurate comparisons between a dynamic array pointer and a vector.   A vector tracks its size. std::vector provides size() .  A vector can grow as elements are added. Growth is one of a vector's main conveniences.  A unique pointer array provides exclusive ownership. The array remains under one smart pointer's ownership.  operator[] automatically checks bounds for both types. Use checked access such as vector::at() when needed.  A unique pointer array automatically grows when it is full. Its allocated size is fixed.     Arrange the blocks to create and fill a uniquely owned array.   auto values = std::make_unique<int[]>(3);  values[0] = 10;  values[1] = 20;  values[2] = 30;  delete[] values;    "
+},
+{
+  "id": "chapter14_shared_ptr_shared_ownership",
+  "level": "1",
+  "url": "chapter14_shared_ptr_shared_ownership.html",
+  "type": "Section",
+  "number": "14.6",
+  "title": "Shared Ownership with <code class=\"code-inline tex2jax_ignore\">std::shared_ptr<\/code>",
+  "body": " Shared Ownership with std::shared_ptr   std::shared_ptr manages an object that may have more than one owner. Each copied shared_ptr participates in shared ownership. The object remains alive until the last owning pointer is destroyed or reset. The class is defined in the <memory> header.  A shared pointer usually manages a dynamically allocated object together with bookkeeping called a control block . The control block records how many owning shared pointers remain. Copying a shared pointer adds an owner; destroying or resetting one removes an owner. A raw pointer that merely observes the object does not affect this count.   Reference counting   Several owners of one object   #include <iostream> #include <memory> int main() { auto first_pointer = std::make_shared<int>(42); std::shared_ptr<int> second_pointer = first_pointer; std::cout << *first_pointer << '\\n'; std::cout << first_pointer.use_count() << '\\n'; second_pointer.reset(); std::cout << first_pointer.use_count() << '\\n'; return 0; }    Copying first_pointer creates another owner of the same integer. use_count() reports the current number of owning shared_ptr objects, although production logic should not normally depend on that count. When second_pointer is reset, first_pointer remains an owner, so the integer remains alive.  The shared_ptr variables themselves may be local automatic objects, while the integer and its control block normally live in dynamic storage. Shared ownership does not mean that the object is copied for every owner; all owners refer to the same object.     When shared ownership is appropriate  Shared ownership is appropriate when independent parts of a program genuinely need to keep an object alive and no single part can be identified as the owner. It is not a default replacement for unique_ptr . If one clear owner exists, exclusive ownership is simpler and communicates more information.   Exclusive and shared ownership       Feature  std::unique_ptr  std::shared_ptr   Ownership One owner Multiple owners  Copying Not copyable Copies share ownership  Transfer Move with std::move Copy to add an owner  Default recommendation Prefer when one owner is sufficient. Use only when shared lifetime is required.      Prefer make_shared()   std::make_shared<T>(...) constructs an object and returns a shared_ptr that owns it. It is usually clearer and safer than writing std::shared_ptr<T>(new T{...}) . The next section explains how a shared pointer can be used without becoming another owner.    Exercises   When does an object owned by std::shared_ptr get destroyed?   When the first shared pointer is reset Other owners may still keep the object alive.  When the last owning shared pointer is destroyed or reset Shared ownership uses a count of owners.  Immediately after make_shared() returns The returned pointer owns the object.  Only when the program calls delete Smart pointers manage destruction automatically.  Whenever any shared pointer is read Reading a pointer does not affect the object's lifetime.     Select all appropriate guidance about shared ownership.   Prefer unique_ptr when one clear owner exists. Exclusive ownership is simpler when possible.  Copying a shared_ptr adds an owner. The reference count increases.  make_shared() is preferred for ordinary shared allocation. It constructs and owns the object directly.  Every raw pointer observing the object increases the owner count. Only owning shared pointers affect the count.  A weak_ptr increases the owning reference count. A weak pointer observes without owning.     What does copying a std::shared_ptr normally do?   It creates an independent copy of the managed object. Shared pointers refer to the same object.  It creates another owner and increases the ownership count. The copied smart pointer shares the same managed object.  It changes the pointer into a raw pointer. The type remains shared_ptr .  It immediately destroys the original object. Adding an owner keeps the object alive.  It turns shared ownership into exclusive ownership. Copying preserves shared ownership.     Select all statements that correctly describe a shared-pointer control block.   It tracks the number of owning shared pointers. The count determines when the managed object can be destroyed.  It supports automatic destruction when the last owner disappears. The object remains alive while an owner remains.  It is shared by copies of the same shared_ptr . Copies participate in the same ownership group.  It is increased by every raw pointer observation. Raw observers do not contribute to ownership.  It guarantees that ownership cycles are impossible. Cycles can still occur with shared ownership.     Arrange the blocks to create two shared owners.   auto first_pointer = std::make_shared<int>(42);  std::shared_ptr<int> second_pointer = first_pointer;  std::cout << *second_pointer << '\\n';  delete first_pointer;     "
+},
+{
+  "id": "chapter14_shared_ptr_shared_ownership-2",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#chapter14_shared_ptr_shared_ownership-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": " std::shared_ptr manages an object that may have more than one owner. Each copied shared_ptr participates in shared ownership. The object remains alive until the last owning pointer is destroyed or reset. The class is defined in the <memory> header. "
+},
+{
+  "id": "chapter14_shared_ptr_shared_ownership-3",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#chapter14_shared_ptr_shared_ownership-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A shared pointer usually manages a dynamically allocated object together with bookkeeping called a control block . The control block records how many owning shared pointers remain. Copying a shared pointer adds an owner; destroying or resetting one removes an owner. A raw pointer that merely observes the object does not affect this count. "
+},
+{
+  "id": "chapter14_subsection_shared_ptr_count",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_shared_ptr_count",
+  "type": "Subsection",
+  "number": "14.6.1",
+  "title": "Reference counting",
+  "body": " Reference counting   Several owners of one object   #include <iostream> #include <memory> int main() { auto first_pointer = std::make_shared<int>(42); std::shared_ptr<int> second_pointer = first_pointer; std::cout << *first_pointer << '\\n'; std::cout << first_pointer.use_count() << '\\n'; second_pointer.reset(); std::cout << first_pointer.use_count() << '\\n'; return 0; }    Copying first_pointer creates another owner of the same integer. use_count() reports the current number of owning shared_ptr objects, although production logic should not normally depend on that count. When second_pointer is reset, first_pointer remains an owner, so the integer remains alive.  The shared_ptr variables themselves may be local automatic objects, while the integer and its control block normally live in dynamic storage. Shared ownership does not mean that the object is copied for every owner; all owners refer to the same object.   "
+},
+{
+  "id": "chapter14_subsection_shared_ptr_when",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_shared_ptr_when",
+  "type": "Subsection",
+  "number": "14.6.2",
+  "title": "When shared ownership is appropriate",
+  "body": " When shared ownership is appropriate  Shared ownership is appropriate when independent parts of a program genuinely need to keep an object alive and no single part can be identified as the owner. It is not a default replacement for unique_ptr . If one clear owner exists, exclusive ownership is simpler and communicates more information.   Exclusive and shared ownership       Feature  std::unique_ptr  std::shared_ptr   Ownership One owner Multiple owners  Copying Not copyable Copies share ownership  Transfer Move with std::move Copy to add an owner  Default recommendation Prefer when one owner is sufficient. Use only when shared lifetime is required.    "
+},
+{
+  "id": "chapter14_subsection_make_shared",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_make_shared",
+  "type": "Subsection",
+  "number": "14.6.3",
+  "title": "Prefer <code class=\"code-inline tex2jax_ignore\">make_shared()<\/code>",
+  "body": " Prefer make_shared()   std::make_shared<T>(...) constructs an object and returns a shared_ptr that owns it. It is usually clearer and safer than writing std::shared_ptr<T>(new T{...}) . The next section explains how a shared pointer can be used without becoming another owner.  "
+},
+{
+  "id": "exercises_chapter14_shared_ptr",
+  "level": "2",
+  "url": "chapter14_shared_ptr_shared_ownership.html#exercises_chapter14_shared_ptr",
+  "type": "Exercises",
+  "number": "14.6.4",
+  "title": "Exercises",
+  "body": " Exercises   When does an object owned by std::shared_ptr get destroyed?   When the first shared pointer is reset Other owners may still keep the object alive.  When the last owning shared pointer is destroyed or reset Shared ownership uses a count of owners.  Immediately after make_shared() returns The returned pointer owns the object.  Only when the program calls delete Smart pointers manage destruction automatically.  Whenever any shared pointer is read Reading a pointer does not affect the object's lifetime.     Select all appropriate guidance about shared ownership.   Prefer unique_ptr when one clear owner exists. Exclusive ownership is simpler when possible.  Copying a shared_ptr adds an owner. The reference count increases.  make_shared() is preferred for ordinary shared allocation. It constructs and owns the object directly.  Every raw pointer observing the object increases the owner count. Only owning shared pointers affect the count.  A weak_ptr increases the owning reference count. A weak pointer observes without owning.     What does copying a std::shared_ptr normally do?   It creates an independent copy of the managed object. Shared pointers refer to the same object.  It creates another owner and increases the ownership count. The copied smart pointer shares the same managed object.  It changes the pointer into a raw pointer. The type remains shared_ptr .  It immediately destroys the original object. Adding an owner keeps the object alive.  It turns shared ownership into exclusive ownership. Copying preserves shared ownership.     Select all statements that correctly describe a shared-pointer control block.   It tracks the number of owning shared pointers. The count determines when the managed object can be destroyed.  It supports automatic destruction when the last owner disappears. The object remains alive while an owner remains.  It is shared by copies of the same shared_ptr . Copies participate in the same ownership group.  It is increased by every raw pointer observation. Raw observers do not contribute to ownership.  It guarantees that ownership cycles are impossible. Cycles can still occur with shared ownership.     Arrange the blocks to create two shared owners.   auto first_pointer = std::make_shared<int>(42);  std::shared_ptr<int> second_pointer = first_pointer;  std::cout << *second_pointer << '\\n';  delete first_pointer;    "
+},
+{
+  "id": "chapter14_non_owning_pointers_and_references",
+  "level": "1",
+  "url": "chapter14_non_owning_pointers_and_references.html",
+  "type": "Section",
+  "number": "14.7",
+  "title": "Non-Owning Pointers and References",
+  "body": " Non-Owning Pointers and References  Not every function that receives a pointer or reference should become an owner. A non-owning parameter can inspect or modify an object while a different part of the program remains responsible for its lifetime. Making this distinction explicit prevents accidental deletion and dangling references.  This distinction is especially important for function parameters. A const T& communicates that a valid object is required and will only be observed. A pointer communicates that the object may be absent when nullptr is meaningful. Neither parameter gives the function permission to call delete unless the interface explicitly transfers ownership.   References as non-owning parameters   A reference observes an existing object   #include <iostream> void increase_score(int& score) { ++score; } void print_score(const int& score) { std::cout << score << '\\n'; } int main() { int score{90}; increase_score(score); print_score(score); return 0; }    Neither function owns score . The caller owns the automatic object, while the functions use references as non-owning aliases. A reference is appropriate when a valid object is required and null is not a meaningful argument.    Raw pointers as optional observers  A raw pointer is useful as a non-owning observer when the function needs to represent the possibility of no object. The function must document that it does not delete the pointer and must check for nullptr before dereferencing it.   A raw pointer can represent an optional object   #include <iostream> void print_optional_score(const int* score_pointer) { if (score_pointer == nullptr) { std::cout << \"No score\\n\"; return; } std::cout << *score_pointer << '\\n'; } int main() { int score{95}; print_optional_score(&score); print_optional_score(nullptr); return 0; }      The observer must not outlive the owner  A non-owning pointer or reference is safe only while its target still exists. A function may use a temporary observer during a call, but it must not store that observer beyond the owner's lifetime. If an object must remain alive, pass or store an owning smart pointer instead.   Choosing a non-owning interface       Parameter  Meaning  Use when...   const T& Required, read-only object The function must receive a valid object and will not modify it.  T& Required, modifiable object The function must receive a valid object and may change it.  const T* Optional, read-only object nullptr is a meaningful absence value.  T* Optional, modifiable object The function may modify the object when the pointer is not null.    The caller remains responsible for ensuring that an observer is not used after the owner destroys its target. A reference cannot be reseated or made null, while a raw pointer can be changed to nullptr or to another target. These differences affect the interface a function should expose.    Exercises   Which parameter best expresses a required read-only object that the function does not own?   std::unique_ptr<const int> This expresses ownership, not merely observation.  const int& A constant reference requires a valid read-only object without owning it.  int* followed by delete The function should not delete an object it does not own.  std::shared_ptr<int> in every case Shared ownership should not be used when observation is enough.  int&& followed by an unconditional delete A reference parameter does not by itself transfer ownership.     Select all true statements about non-owning observers.   A reference cannot represent a null object. A reference must bind to an existing object.  A raw pointer can represent optional absence with nullptr . Nullability is one reason to choose a pointer.  An observer must not outlive its target. Otherwise it becomes dangling.  A non-owning pointer should normally call delete . Deleting requires ownership.  A reference can safely bind to nullptr . References must bind to valid objects.     Which parameter best represents an optional, non-owning object?   const int& A reference requires an existing object.  const int* A pointer can represent absence with nullptr .  std::unique_ptr<const int> This represents ownership rather than observation.  const int A value parameter receives a copy rather than an observer.  std::shared_ptr<const int> in every case Shared ownership is unnecessary when observation is enough.     Select all rules that apply to non-owning observers.   They must not be used after their target is destroyed. Otherwise the observer becomes dangling.  They must not call delete unless ownership was explicitly transferred. Access does not imply ownership.  A raw pointer should be checked before dereferencing when it may be null. nullptr represents absence.  A reference can be tested against nullptr . References are not nullable.  A non-owning observer automatically keeps its target alive. Only an owning resource manager controls lifetime.     Arrange the blocks to safely handle an optional non-owning pointer.   if (score_pointer == nullptr) {  return;  }  std::cout << *score_pointer << '\\n';  delete score_pointer;     "
+},
+{
+  "id": "chapter14_non_owning_pointers_and_references-2",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#chapter14_non_owning_pointers_and_references-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Not every function that receives a pointer or reference should become an owner. A non-owning parameter can inspect or modify an object while a different part of the program remains responsible for its lifetime. Making this distinction explicit prevents accidental deletion and dangling references. "
+},
+{
+  "id": "chapter14_non_owning_pointers_and_references-3",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#chapter14_non_owning_pointers_and_references-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "This distinction is especially important for function parameters. A const T& communicates that a valid object is required and will only be observed. A pointer communicates that the object may be absent when nullptr is meaningful. Neither parameter gives the function permission to call delete unless the interface explicitly transfers ownership. "
+},
+{
+  "id": "chapter14_subsection_reference_observer",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#chapter14_subsection_reference_observer",
+  "type": "Subsection",
+  "number": "14.7.1",
+  "title": "References as non-owning parameters",
+  "body": " References as non-owning parameters   A reference observes an existing object   #include <iostream> void increase_score(int& score) { ++score; } void print_score(const int& score) { std::cout << score << '\\n'; } int main() { int score{90}; increase_score(score); print_score(score); return 0; }    Neither function owns score . The caller owns the automatic object, while the functions use references as non-owning aliases. A reference is appropriate when a valid object is required and null is not a meaningful argument.  "
+},
+{
+  "id": "chapter14_subsection_raw_pointer_observer",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#chapter14_subsection_raw_pointer_observer",
+  "type": "Subsection",
+  "number": "14.7.2",
+  "title": "Raw pointers as optional observers",
+  "body": " Raw pointers as optional observers  A raw pointer is useful as a non-owning observer when the function needs to represent the possibility of no object. The function must document that it does not delete the pointer and must check for nullptr before dereferencing it.   A raw pointer can represent an optional object   #include <iostream> void print_optional_score(const int* score_pointer) { if (score_pointer == nullptr) { std::cout << \"No score\\n\"; return; } std::cout << *score_pointer << '\\n'; } int main() { int score{95}; print_optional_score(&score); print_optional_score(nullptr); return 0; }    "
+},
+{
+  "id": "chapter14_subsection_observer_lifetime",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#chapter14_subsection_observer_lifetime",
+  "type": "Subsection",
+  "number": "14.7.3",
+  "title": "The observer must not outlive the owner",
+  "body": " The observer must not outlive the owner  A non-owning pointer or reference is safe only while its target still exists. A function may use a temporary observer during a call, but it must not store that observer beyond the owner's lifetime. If an object must remain alive, pass or store an owning smart pointer instead.   Choosing a non-owning interface       Parameter  Meaning  Use when...   const T& Required, read-only object The function must receive a valid object and will not modify it.  T& Required, modifiable object The function must receive a valid object and may change it.  const T* Optional, read-only object nullptr is a meaningful absence value.  T* Optional, modifiable object The function may modify the object when the pointer is not null.    The caller remains responsible for ensuring that an observer is not used after the owner destroys its target. A reference cannot be reseated or made null, while a raw pointer can be changed to nullptr or to another target. These differences affect the interface a function should expose.  "
+},
+{
+  "id": "exercises_chapter14_non_owning",
+  "level": "2",
+  "url": "chapter14_non_owning_pointers_and_references.html#exercises_chapter14_non_owning",
+  "type": "Exercises",
+  "number": "14.7.4",
+  "title": "Exercises",
+  "body": " Exercises   Which parameter best expresses a required read-only object that the function does not own?   std::unique_ptr<const int> This expresses ownership, not merely observation.  const int& A constant reference requires a valid read-only object without owning it.  int* followed by delete The function should not delete an object it does not own.  std::shared_ptr<int> in every case Shared ownership should not be used when observation is enough.  int&& followed by an unconditional delete A reference parameter does not by itself transfer ownership.     Select all true statements about non-owning observers.   A reference cannot represent a null object. A reference must bind to an existing object.  A raw pointer can represent optional absence with nullptr . Nullability is one reason to choose a pointer.  An observer must not outlive its target. Otherwise it becomes dangling.  A non-owning pointer should normally call delete . Deleting requires ownership.  A reference can safely bind to nullptr . References must bind to valid objects.     Which parameter best represents an optional, non-owning object?   const int& A reference requires an existing object.  const int* A pointer can represent absence with nullptr .  std::unique_ptr<const int> This represents ownership rather than observation.  const int A value parameter receives a copy rather than an observer.  std::shared_ptr<const int> in every case Shared ownership is unnecessary when observation is enough.     Select all rules that apply to non-owning observers.   They must not be used after their target is destroyed. Otherwise the observer becomes dangling.  They must not call delete unless ownership was explicitly transferred. Access does not imply ownership.  A raw pointer should be checked before dereferencing when it may be null. nullptr represents absence.  A reference can be tested against nullptr . References are not nullable.  A non-owning observer automatically keeps its target alive. Only an owning resource manager controls lifetime.     Arrange the blocks to safely handle an optional non-owning pointer.   if (score_pointer == nullptr) {  return;  }  std::cout << *score_pointer << '\\n';  delete score_pointer;    "
+},
+{
+  "id": "chapter14_weak_ptr_and_ownership_cycles",
+  "level": "1",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html",
+  "type": "Section",
+  "number": "14.8",
+  "title": "<code class=\"code-inline tex2jax_ignore\">std::weak_ptr<\/code> and Ownership Cycles",
+  "body": " std::weak_ptr and Ownership Cycles  Shared ownership can create a cycle. If object A owns object B through a std::shared_ptr and object B owns object A through another std::shared_ptr , neither reference count can reach zero. The objects remain allocated even after the rest of the program releases them.  The usual solution is to make one relationship non-owning. A std::weak_ptr observes the same control block as a shared_ptr , but it does not keep the object alive. This is useful for parent links, caches, and notification lists where an observer needs to find an object without determining how long that object survives.   How a cycle prevents destruction   Two shared owners can keep each other alive   #include <memory> struct Node { std::shared_ptr<Node> next; std::shared_ptr<Node> previous; }; int main() { auto first = std::make_shared<Node>(); auto second = std::make_shared<Node>(); first->next = second; second->previous = first; return 0; }    At the end of main() , the local pointers are destroyed, but first and second still own each other. Their reference counts do not become zero, so their destructors are not reached.    A weak pointer observes without owning  A std::weak_ptr observes an object managed by std::shared_ptr without increasing the ownership count. To use the object, call lock() . The result is a temporary shared_ptr ; it is empty if the object has already been destroyed.   Breaking the cycle with weak_ptr   #include <iostream> #include <memory> struct Node { int value{}; std::shared_ptr<Node> next; std::weak_ptr<Node> previous; }; int main() { auto first = std::make_shared<Node>(); auto second = std::make_shared<Node>(); first->value = 1; second->value = 2; first->next = second; second->previous = first; if (auto previous = second->previous.lock()) { std::cout << previous->value << '\\n'; } return 0; }    The backward link is an observation rather than an owner. When the local owning pointers leave scope, the objects can be destroyed.    Use weak_ptr when ownership is not required  A weak pointer is useful for caches, parent links, observers, and other relationships in which one object needs to find another object but should not keep that object alive. A successful call to lock() temporarily establishes ownership while the returned shared_ptr remains in scope.  The call to lock() is a safety boundary. The object may have disappeared between the time the weak pointer was stored and the time it is used, so the returned shared pointer must be tested before dereferencing it.     Exercises   Why can a pair of shared_ptr links create a memory leak?   Shared pointers cannot be destroyed. They are destroyed normally when their scopes end.  Each object keeps the other object's reference count above zero. The ownership cycle prevents the last owner from disappearing.  Weak pointers always allocate more objects. The issue is shared ownership, not allocation by weak pointers.  Raw pointers automatically delete both objects. Raw pointers do not manage lifetime automatically.  A cycle makes the reference counts zero immediately. Each owning link keeps the other object's count above zero.     Select all true statements about std::weak_ptr .   It does not increase the shared ownership count. It observes without owning.  lock() returns a temporary shared_ptr . The result must be tested before use.  It can help break ownership cycles. Replacing one owning link with an observing link prevents a cycle.  It can always be dereferenced directly. Use lock() before accessing the object.  It keeps its target alive even after all shared owners disappear. A weak pointer does not contribute to shared ownership.     What should a program do before using an object observed by a weak_ptr ?   Dereference the weak pointer directly. weak_ptr has no direct dereference operation.  Call lock() and test the returned shared_ptr . The object may have been destroyed.  Call delete on the weak pointer. A weak pointer does not own the object.  Copy the weak pointer into a raw owning pointer. Copying does not establish ownership.  Reset every shared pointer in the program. Other owners may still be needed.     Select all suitable uses for std::weak_ptr .   A parent link that should not keep a child alive The link observes without owning.  A cache that should not prevent an object from being destroyed Weak observation allows expired entries.  Breaking a cycle of shared ownership Replacing one owning edge with a weak edge can break the cycle.  Replacing every owning pointer in a program Weak pointers do not keep objects alive.  Directly accessing an object without checking whether it exists Use lock() and test its result.     Arrange the blocks to use a weak pointer safely.   if (auto owner = observer.lock()) {  std::cout << *owner << '\\n';  }  std::cout << *observer << '\\n';     "
+},
+{
+  "id": "chapter14_weak_ptr_and_ownership_cycles-2",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#chapter14_weak_ptr_and_ownership_cycles-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Shared ownership can create a cycle. If object A owns object B through a std::shared_ptr and object B owns object A through another std::shared_ptr , neither reference count can reach zero. The objects remain allocated even after the rest of the program releases them. "
+},
+{
+  "id": "chapter14_weak_ptr_and_ownership_cycles-3",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#chapter14_weak_ptr_and_ownership_cycles-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The usual solution is to make one relationship non-owning. A std::weak_ptr observes the same control block as a shared_ptr , but it does not keep the object alive. This is useful for parent links, caches, and notification lists where an observer needs to find an object without determining how long that object survives. "
+},
+{
+  "id": "chapter14_subsection_shared_cycle",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_shared_cycle",
+  "type": "Subsection",
+  "number": "14.8.1",
+  "title": "How a cycle prevents destruction",
+  "body": " How a cycle prevents destruction   Two shared owners can keep each other alive   #include <memory> struct Node { std::shared_ptr<Node> next; std::shared_ptr<Node> previous; }; int main() { auto first = std::make_shared<Node>(); auto second = std::make_shared<Node>(); first->next = second; second->previous = first; return 0; }    At the end of main() , the local pointers are destroyed, but first and second still own each other. Their reference counts do not become zero, so their destructors are not reached.  "
+},
+{
+  "id": "chapter14_subsection_weak_ptr_observer",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_weak_ptr_observer",
+  "type": "Subsection",
+  "number": "14.8.2",
+  "title": "A weak pointer observes without owning",
+  "body": " A weak pointer observes without owning  A std::weak_ptr observes an object managed by std::shared_ptr without increasing the ownership count. To use the object, call lock() . The result is a temporary shared_ptr ; it is empty if the object has already been destroyed.   Breaking the cycle with weak_ptr   #include <iostream> #include <memory> struct Node { int value{}; std::shared_ptr<Node> next; std::weak_ptr<Node> previous; }; int main() { auto first = std::make_shared<Node>(); auto second = std::make_shared<Node>(); first->value = 1; second->value = 2; first->next = second; second->previous = first; if (auto previous = second->previous.lock()) { std::cout << previous->value << '\\n'; } return 0; }    The backward link is an observation rather than an owner. When the local owning pointers leave scope, the objects can be destroyed.  "
+},
+{
+  "id": "chapter14_subsection_weak_ptr_use",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_weak_ptr_use",
+  "type": "Subsection",
+  "number": "14.8.3",
+  "title": "Use <code class=\"code-inline tex2jax_ignore\">weak_ptr<\/code> when ownership is not required",
+  "body": " Use weak_ptr when ownership is not required  A weak pointer is useful for caches, parent links, observers, and other relationships in which one object needs to find another object but should not keep that object alive. A successful call to lock() temporarily establishes ownership while the returned shared_ptr remains in scope.  The call to lock() is a safety boundary. The object may have disappeared between the time the weak pointer was stored and the time it is used, so the returned shared pointer must be tested before dereferencing it.   "
+},
+{
+  "id": "exercises_chapter14_weak_ptr",
+  "level": "2",
+  "url": "chapter14_weak_ptr_and_ownership_cycles.html#exercises_chapter14_weak_ptr",
+  "type": "Exercises",
+  "number": "14.8.4",
+  "title": "Exercises",
+  "body": " Exercises   Why can a pair of shared_ptr links create a memory leak?   Shared pointers cannot be destroyed. They are destroyed normally when their scopes end.  Each object keeps the other object's reference count above zero. The ownership cycle prevents the last owner from disappearing.  Weak pointers always allocate more objects. The issue is shared ownership, not allocation by weak pointers.  Raw pointers automatically delete both objects. Raw pointers do not manage lifetime automatically.  A cycle makes the reference counts zero immediately. Each owning link keeps the other object's count above zero.     Select all true statements about std::weak_ptr .   It does not increase the shared ownership count. It observes without owning.  lock() returns a temporary shared_ptr . The result must be tested before use.  It can help break ownership cycles. Replacing one owning link with an observing link prevents a cycle.  It can always be dereferenced directly. Use lock() before accessing the object.  It keeps its target alive even after all shared owners disappear. A weak pointer does not contribute to shared ownership.     What should a program do before using an object observed by a weak_ptr ?   Dereference the weak pointer directly. weak_ptr has no direct dereference operation.  Call lock() and test the returned shared_ptr . The object may have been destroyed.  Call delete on the weak pointer. A weak pointer does not own the object.  Copy the weak pointer into a raw owning pointer. Copying does not establish ownership.  Reset every shared pointer in the program. Other owners may still be needed.     Select all suitable uses for std::weak_ptr .   A parent link that should not keep a child alive The link observes without owning.  A cache that should not prevent an object from being destroyed Weak observation allows expired entries.  Breaking a cycle of shared ownership Replacing one owning edge with a weak edge can break the cycle.  Replacing every owning pointer in a program Weak pointers do not keep objects alive.  Directly accessing an object without checking whether it exists Use lock() and test its result.     Arrange the blocks to use a weak pointer safely.   if (auto owner = observer.lock()) {  std::cout << *owner << '\\n';  }  std::cout << *observer << '\\n';    "
+},
+{
+  "id": "chapter14_smart_pointers_with_polymorphic_objects",
+  "level": "1",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html",
+  "type": "Section",
+  "number": "14.9",
+  "title": "Smart Pointers with Polymorphic Objects",
+  "body": " Smart Pointers with Polymorphic Objects  Chapter 13 used base-class pointers to work with objects of different derived types. A raw pointer collection can express observation, but it does not express ownership. A collection of std::unique_ptr<Base> can own derived objects while preserving virtual dispatch.   A collection of polymorphic owners   Owning different shapes through a base class   #include <iostream> #include <memory> #include <vector> class Shape2D { public: virtual ~Shape2D() = default; virtual double calculate_area() const = 0; }; class Circle : public Shape2D { private: double radius; public: Circle(double starting_radius) : radius{starting_radius} { } double calculate_area() const override { return 3.14159 * radius * radius; } }; class Rectangle : public Shape2D { private: double width; double height; public: Rectangle(double starting_width, double starting_height) : width{starting_width}, height{starting_height} { } double calculate_area() const override { return width * height; } }; int main() { std::vector<std::unique_ptr<Shape2D>> shapes; shapes.push_back(std::make_unique<Circle>(2.0)); shapes.push_back(std::make_unique<Rectangle>(4.0, 3.0)); for (const auto& shape : shapes) { std::cout << shape->calculate_area() << '\\n'; } return 0; }    Each smart pointer owns one derived object, while the vector stores base-class smart pointers. The virtual function selects the correct derived implementation. When the vector is destroyed, each unique_ptr destroys its object through the base pointer.  The collection avoids object slicing because it stores pointers rather than base-class objects by value. Each element still refers to its complete derived object, so a call through Shape2D can reach the appropriate override. The smart pointer adds ownership to the polymorphic design without changing virtual dispatch.    Why the base destructor must be virtual  A polymorphic base class should normally declare a virtual destructor. Without one, destroying a derived object through a base-class pointer can fail to run the derived destructor correctly. The declaration virtual ~Shape2D() = default; makes destruction polymorphic.    Guidance for polymorphic ownership   Use std::unique_ptr<Base> when one collection owns the derived objects.  Use std::shared_ptr<Base> only when several independent owners must keep the objects alive.  Use a reference or raw pointer for a temporary non-owning view.  Make the base destructor virtual when objects are destroyed through base pointers.   This pattern is particularly useful when a collection creates objects of several derived types at different times. The collection owns the objects, while client code can work with the stable base interface. If the collection should not own them, use references or non-owning pointers instead.     Exercises   Why is std::unique_ptr<Shape2D> useful in a shape collection?   It removes the need for virtual functions. Virtual dispatch is still needed for derived behavior.  It owns derived shape objects while allowing virtual dispatch through the base type. The pointer expresses ownership and the base interface supports polymorphism.  It copies every derived object into a base object. Smart pointers avoid object slicing.  It makes every shape object share ownership. unique_ptr expresses exclusive ownership.  It removes the need for a virtual destructor. Deletion through a base pointer still requires a virtual destructor.     Select all correct requirements for polymorphic smart-pointer ownership.   The base class should have a virtual destructor. Deletion through a base pointer must destroy the derived object correctly.  A vector can store std::unique_ptr<Base> values. Each pointer can own a different derived object.  Virtual member functions preserve dynamic dispatch. The derived implementation is selected through the base interface.  All polymorphic objects must be copied into the base class. Copying into a base object can cause slicing.  A raw pointer in the vector automatically owns every derived object. Ownership must be represented by a smart pointer or another explicit design.     Why should a polymorphic base class usually have a virtual destructor?   To make every derived class a template Destructors and templates are separate concepts.  To ensure derived cleanup occurs when deletion uses a base pointer Polymorphic destruction must reach the derived destructor.  To allow a vector to store integers The issue concerns object destruction through a base interface.  To prevent all inheritance A virtual destructor supports safe polymorphic use.  To make smart pointers unnecessary Smart pointers and virtual destructors serve different roles.     Select all statements that describe the shape collection correctly.   The vector owns its smart-pointer elements. Destroying the vector destroys the unique_ptr elements.  Each unique_ptr owns one complete derived object. The derived object is not sliced into a base object.  The virtual function call can select a derived override. The base interface supports dynamic dispatch.  The vector must call delete for every element manually. The smart pointers perform cleanup automatically.  Every shape must have exactly the same concrete type. Polymorphism permits different derived types.     Arrange the blocks to add an owned derived object to a polymorphic collection.   std::vector<std::unique_ptr<Shape2D>> shapes;  shapes.push_back(std::make_unique<Circle>(2.0));  for (const auto& shape : shapes) {  std::cout << shape->calculate_area() << '\\n';  }  delete shapes;     "
+},
+{
+  "id": "chapter14_smart_pointers_with_polymorphic_objects-2",
+  "level": "2",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_smart_pointers_with_polymorphic_objects-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Chapter 13 used base-class pointers to work with objects of different derived types. A raw pointer collection can express observation, but it does not express ownership. A collection of std::unique_ptr<Base> can own derived objects while preserving virtual dispatch. "
+},
+{
+  "id": "chapter14_subsection_polymorphic_unique_ptr",
+  "level": "2",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_polymorphic_unique_ptr",
+  "type": "Subsection",
+  "number": "14.9.1",
+  "title": "A collection of polymorphic owners",
+  "body": " A collection of polymorphic owners   Owning different shapes through a base class   #include <iostream> #include <memory> #include <vector> class Shape2D { public: virtual ~Shape2D() = default; virtual double calculate_area() const = 0; }; class Circle : public Shape2D { private: double radius; public: Circle(double starting_radius) : radius{starting_radius} { } double calculate_area() const override { return 3.14159 * radius * radius; } }; class Rectangle : public Shape2D { private: double width; double height; public: Rectangle(double starting_width, double starting_height) : width{starting_width}, height{starting_height} { } double calculate_area() const override { return width * height; } }; int main() { std::vector<std::unique_ptr<Shape2D>> shapes; shapes.push_back(std::make_unique<Circle>(2.0)); shapes.push_back(std::make_unique<Rectangle>(4.0, 3.0)); for (const auto& shape : shapes) { std::cout << shape->calculate_area() << '\\n'; } return 0; }    Each smart pointer owns one derived object, while the vector stores base-class smart pointers. The virtual function selects the correct derived implementation. When the vector is destroyed, each unique_ptr destroys its object through the base pointer.  The collection avoids object slicing because it stores pointers rather than base-class objects by value. Each element still refers to its complete derived object, so a call through Shape2D can reach the appropriate override. The smart pointer adds ownership to the polymorphic design without changing virtual dispatch.  "
+},
+{
+  "id": "chapter14_subsection_virtual_destructor_requirement",
+  "level": "2",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_virtual_destructor_requirement",
+  "type": "Subsection",
+  "number": "14.9.2",
+  "title": "Why the base destructor must be virtual",
+  "body": " Why the base destructor must be virtual  A polymorphic base class should normally declare a virtual destructor. Without one, destroying a derived object through a base-class pointer can fail to run the derived destructor correctly. The declaration virtual ~Shape2D() = default; makes destruction polymorphic.  "
+},
+{
+  "id": "chapter14_subsection_unique_ptr_polymorphic_guidance",
+  "level": "2",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_unique_ptr_polymorphic_guidance",
+  "type": "Subsection",
+  "number": "14.9.3",
+  "title": "Guidance for polymorphic ownership",
+  "body": " Guidance for polymorphic ownership   Use std::unique_ptr<Base> when one collection owns the derived objects.  Use std::shared_ptr<Base> only when several independent owners must keep the objects alive.  Use a reference or raw pointer for a temporary non-owning view.  Make the base destructor virtual when objects are destroyed through base pointers.   This pattern is particularly useful when a collection creates objects of several derived types at different times. The collection owns the objects, while client code can work with the stable base interface. If the collection should not own them, use references or non-owning pointers instead.   "
+},
+{
+  "id": "exercises_chapter14_polymorphic_smart_pointers",
+  "level": "2",
+  "url": "chapter14_smart_pointers_with_polymorphic_objects.html#exercises_chapter14_polymorphic_smart_pointers",
+  "type": "Exercises",
+  "number": "14.9.4",
+  "title": "Exercises",
+  "body": " Exercises   Why is std::unique_ptr<Shape2D> useful in a shape collection?   It removes the need for virtual functions. Virtual dispatch is still needed for derived behavior.  It owns derived shape objects while allowing virtual dispatch through the base type. The pointer expresses ownership and the base interface supports polymorphism.  It copies every derived object into a base object. Smart pointers avoid object slicing.  It makes every shape object share ownership. unique_ptr expresses exclusive ownership.  It removes the need for a virtual destructor. Deletion through a base pointer still requires a virtual destructor.     Select all correct requirements for polymorphic smart-pointer ownership.   The base class should have a virtual destructor. Deletion through a base pointer must destroy the derived object correctly.  A vector can store std::unique_ptr<Base> values. Each pointer can own a different derived object.  Virtual member functions preserve dynamic dispatch. The derived implementation is selected through the base interface.  All polymorphic objects must be copied into the base class. Copying into a base object can cause slicing.  A raw pointer in the vector automatically owns every derived object. Ownership must be represented by a smart pointer or another explicit design.     Why should a polymorphic base class usually have a virtual destructor?   To make every derived class a template Destructors and templates are separate concepts.  To ensure derived cleanup occurs when deletion uses a base pointer Polymorphic destruction must reach the derived destructor.  To allow a vector to store integers The issue concerns object destruction through a base interface.  To prevent all inheritance A virtual destructor supports safe polymorphic use.  To make smart pointers unnecessary Smart pointers and virtual destructors serve different roles.     Select all statements that describe the shape collection correctly.   The vector owns its smart-pointer elements. Destroying the vector destroys the unique_ptr elements.  Each unique_ptr owns one complete derived object. The derived object is not sliced into a base object.  The virtual function call can select a derived override. The base interface supports dynamic dispatch.  The vector must call delete for every element manually. The smart pointers perform cleanup automatically.  Every shape must have exactly the same concrete type. Polymorphism permits different derived types.     Arrange the blocks to add an owned derived object to a polymorphic collection.   std::vector<std::unique_ptr<Shape2D>> shapes;  shapes.push_back(std::make_unique<Circle>(2.0));  for (const auto& shape : shapes) {  std::cout << shape->calculate_area() << '\\n';  }  delete shapes;    "
+},
+{
+  "id": "chapter14_complete_resource_managing_application",
+  "level": "1",
+  "url": "chapter14_complete_resource_managing_application.html",
+  "type": "Section",
+  "number": "14.10",
+  "title": "A Complete Resource-Managing Application",
+  "body": " A Complete Resource-Managing Application  The final example combines the chapter's ideas. A ShapeGallery owns polymorphic shape objects through std::unique_ptr . It uses a reference for a non-owning operation and uses an output file stream as an RAII-managed file resource.  This is a useful way to evaluate a design: identify every resource, name its owner, and then check whether the owner's lifetime matches the resource's required lifetime. The gallery owns shapes because it creates and stores them. The file stream owns the open file connection only while the report-writing operation is active.   Designing the owner  The gallery owns its shapes because the shapes are created for the gallery and should remain alive as long as the gallery needs them. The add_shape() function accepts a unique_ptr by value, so ownership is transferred into the gallery.    Saving a report from owned polymorphic objects   A complete RAII and smart-pointer application   #include <fstream> #include <iomanip> #include <iostream> #include <memory> #include <string> #include <utility> #include <vector> class Shape2D { public: virtual ~Shape2D() = default; virtual double calculate_area() const = 0; }; class Circle : public Shape2D { private: double radius; public: Circle(double starting_radius) : radius{starting_radius} { } double calculate_area() const override { return 3.14159 * radius * radius; } }; class Rectangle : public Shape2D { private: double width; double height; public: Rectangle(double starting_width, double starting_height) : width{starting_width}, height{starting_height} { } double calculate_area() const override { return width * height; } }; class ShapeGallery { private: std::vector<std::unique_ptr<Shape2D>> shapes; public: void add_shape(std::unique_ptr<Shape2D> shape) { shapes.push_back(std::move(shape)); } void save_area_report(const std::string& filename) const { std::ofstream output_file{filename}; if (!output_file) { return; } output_file << std::fixed << std::setprecision(2); for (const auto& shape : shapes) { output_file << shape->calculate_area() << '\\n'; } } void print_areas() const { for (const auto& shape : shapes) { std::cout << shape->calculate_area() << '\\n'; } } }; int main() { ShapeGallery gallery; gallery.add_shape(std::make_unique<Circle>(2.0)); gallery.add_shape(std::make_unique<Rectangle>(4.0, 3.0)); gallery.print_areas(); gallery.save_area_report(\"areas.txt\"); return 0; }    The gallery does not call delete . Its vector destroys each unique_ptr , the smart pointers destroy the derived shapes, and the output stream closes the report file when its scope ends. One ownership design therefore handles both normal execution and early returns safely.    Ownership decisions in the application   Resource-management choices       Resource  Manager  Reason   Shape objects std::unique_ptr The gallery has one clear owner.  Shape interface Virtual functions Different derived shapes provide different behavior.  Output file std::ofstream RAII closes the file automatically.  Function access const reference The function observes the object without owning it.    The most important design habit is to decide ownership before writing pointer code. Once the owner is represented by an RAII type, cleanup becomes a consequence of object lifetime rather than a collection of manual instructions.  Notice that the program still checks whether the output file opened successfully. RAII guarantees cleanup after successful acquisition; it does not guarantee that an external operation such as opening a file will succeed. Resource safety and error handling work together.  When reviewing a resource-managing program, ask three questions: Who owns each resource? What event ends that ownership? What happens if an operation fails halfway through? If those answers are visible in the types and scopes, the program is usually easier to maintain.    Exercises   Who destroys the shapes in the ShapeGallery example?   main() calls delete for every shape. The example contains no manual deletion.  The vector destroys its unique_ptr elements, which destroy the shapes. Ownership is released through the RAII chain.  The raw pointer returned by get() destroys them. A raw observer does not own an object.  The output file stream destroys them. The stream manages the file, not the shapes.  The operating system destroys them before the vector is destroyed. The vector and its smart pointers manage the shape lifetimes.     Select all design decisions used in the complete application.   The gallery owns shapes through unique_ptr . The gallery creates and stores the shapes.  Virtual functions preserve polymorphic behavior. The base interface calls the appropriate derived calculation.  The file stream manages the output file through RAII. The stream closes when its scope ends.  The program uses raw delete for every shape. Smart pointers perform cleanup automatically.  The output file's lifetime is controlled by the shape vector. The file stream manages the file independently.     What happens when ShapeGallery::save_area_report() returns?   The shapes are copied into the file stream. The stream writes area values; it does not own the shapes.  The local output stream is destroyed and closes its file resource. The file stream uses RAII.  The vector releases every shape through a raw delete loop. The gallery retains ownership until its own lifetime ends.  The base class becomes the owner of the shapes. Ownership remains with the gallery's smart pointers.  The operating system keeps the file open permanently. The stream closes when its lifetime ends.     Select all design questions that should be asked about a resource-managing application.   Who owns each resource? Every resource needs a clear lifetime manager.  What event ends that ownership? The cleanup event should be clear from scope and types.  What happens if acquisition or processing fails? Failure paths must preserve resource safety.  Which pointer should call delete regardless of ownership? Deletion depends on ownership and should not be arbitrary.  Can every resource be ignored because the operating system cleans it up? Programs should release resources at the correct time.     Arrange the blocks to add a derived shape to the owning gallery.   ShapeGallery gallery;  gallery.add_shape(  std::make_unique<Circle>(2.0)  );  gallery.add_shape(new Circle{2.0});     "
+},
+{
+  "id": "chapter14_complete_resource_managing_application-2",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#chapter14_complete_resource_managing_application-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The final example combines the chapter's ideas. A ShapeGallery owns polymorphic shape objects through std::unique_ptr . It uses a reference for a non-owning operation and uses an output file stream as an RAII-managed file resource. "
+},
+{
+  "id": "chapter14_complete_resource_managing_application-3",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#chapter14_complete_resource_managing_application-3",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "This is a useful way to evaluate a design: identify every resource, name its owner, and then check whether the owner's lifetime matches the resource's required lifetime. The gallery owns shapes because it creates and stores them. The file stream owns the open file connection only while the report-writing operation is active. "
+},
+{
+  "id": "chapter14_subsection_shape_gallery_design",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#chapter14_subsection_shape_gallery_design",
+  "type": "Subsection",
+  "number": "14.10.1",
+  "title": "Designing the owner",
+  "body": " Designing the owner  The gallery owns its shapes because the shapes are created for the gallery and should remain alive as long as the gallery needs them. The add_shape() function accepts a unique_ptr by value, so ownership is transferred into the gallery.  "
+},
+{
+  "id": "chapter14_subsection_shape_gallery_program",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#chapter14_subsection_shape_gallery_program",
+  "type": "Subsection",
+  "number": "14.10.2",
+  "title": "Saving a report from owned polymorphic objects",
+  "body": " Saving a report from owned polymorphic objects   A complete RAII and smart-pointer application   #include <fstream> #include <iomanip> #include <iostream> #include <memory> #include <string> #include <utility> #include <vector> class Shape2D { public: virtual ~Shape2D() = default; virtual double calculate_area() const = 0; }; class Circle : public Shape2D { private: double radius; public: Circle(double starting_radius) : radius{starting_radius} { } double calculate_area() const override { return 3.14159 * radius * radius; } }; class Rectangle : public Shape2D { private: double width; double height; public: Rectangle(double starting_width, double starting_height) : width{starting_width}, height{starting_height} { } double calculate_area() const override { return width * height; } }; class ShapeGallery { private: std::vector<std::unique_ptr<Shape2D>> shapes; public: void add_shape(std::unique_ptr<Shape2D> shape) { shapes.push_back(std::move(shape)); } void save_area_report(const std::string& filename) const { std::ofstream output_file{filename}; if (!output_file) { return; } output_file << std::fixed << std::setprecision(2); for (const auto& shape : shapes) { output_file << shape->calculate_area() << '\\n'; } } void print_areas() const { for (const auto& shape : shapes) { std::cout << shape->calculate_area() << '\\n'; } } }; int main() { ShapeGallery gallery; gallery.add_shape(std::make_unique<Circle>(2.0)); gallery.add_shape(std::make_unique<Rectangle>(4.0, 3.0)); gallery.print_areas(); gallery.save_area_report(\"areas.txt\"); return 0; }    The gallery does not call delete . Its vector destroys each unique_ptr , the smart pointers destroy the derived shapes, and the output stream closes the report file when its scope ends. One ownership design therefore handles both normal execution and early returns safely.  "
+},
+{
+  "id": "chapter14_subsection_resource_management_summary",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#chapter14_subsection_resource_management_summary",
+  "type": "Subsection",
+  "number": "14.10.3",
+  "title": "Ownership decisions in the application",
+  "body": " Ownership decisions in the application   Resource-management choices       Resource  Manager  Reason   Shape objects std::unique_ptr The gallery has one clear owner.  Shape interface Virtual functions Different derived shapes provide different behavior.  Output file std::ofstream RAII closes the file automatically.  Function access const reference The function observes the object without owning it.    The most important design habit is to decide ownership before writing pointer code. Once the owner is represented by an RAII type, cleanup becomes a consequence of object lifetime rather than a collection of manual instructions.  Notice that the program still checks whether the output file opened successfully. RAII guarantees cleanup after successful acquisition; it does not guarantee that an external operation such as opening a file will succeed. Resource safety and error handling work together.  When reviewing a resource-managing program, ask three questions: Who owns each resource? What event ends that ownership? What happens if an operation fails halfway through? If those answers are visible in the types and scopes, the program is usually easier to maintain.  "
+},
+{
+  "id": "exercises_chapter14_complete_application",
+  "level": "2",
+  "url": "chapter14_complete_resource_managing_application.html#exercises_chapter14_complete_application",
+  "type": "Exercises",
+  "number": "14.10.4",
+  "title": "Exercises",
+  "body": " Exercises   Who destroys the shapes in the ShapeGallery example?   main() calls delete for every shape. The example contains no manual deletion.  The vector destroys its unique_ptr elements, which destroy the shapes. Ownership is released through the RAII chain.  The raw pointer returned by get() destroys them. A raw observer does not own an object.  The output file stream destroys them. The stream manages the file, not the shapes.  The operating system destroys them before the vector is destroyed. The vector and its smart pointers manage the shape lifetimes.     Select all design decisions used in the complete application.   The gallery owns shapes through unique_ptr . The gallery creates and stores the shapes.  Virtual functions preserve polymorphic behavior. The base interface calls the appropriate derived calculation.  The file stream manages the output file through RAII. The stream closes when its scope ends.  The program uses raw delete for every shape. Smart pointers perform cleanup automatically.  The output file's lifetime is controlled by the shape vector. The file stream manages the file independently.     What happens when ShapeGallery::save_area_report() returns?   The shapes are copied into the file stream. The stream writes area values; it does not own the shapes.  The local output stream is destroyed and closes its file resource. The file stream uses RAII.  The vector releases every shape through a raw delete loop. The gallery retains ownership until its own lifetime ends.  The base class becomes the owner of the shapes. Ownership remains with the gallery's smart pointers.  The operating system keeps the file open permanently. The stream closes when its lifetime ends.     Select all design questions that should be asked about a resource-managing application.   Who owns each resource? Every resource needs a clear lifetime manager.  What event ends that ownership? The cleanup event should be clear from scope and types.  What happens if acquisition or processing fails? Failure paths must preserve resource safety.  Which pointer should call delete regardless of ownership? Deletion depends on ownership and should not be arbitrary.  Can every resource be ignored because the operating system cleans it up? Programs should release resources at the correct time.     Arrange the blocks to add a derived shape to the owning gallery.   ShapeGallery gallery;  gallery.add_shape(  std::make_unique<Circle>(2.0)  );  gallery.add_shape(new Circle{2.0});    "
+},
+{
+  "id": "chapter14_glossary",
+  "level": "1",
+  "url": "chapter14_glossary.html",
+  "type": "Glossary",
+  "number": "14.11",
+  "title": "Chapter 14 Glossary",
+  "body": " Chapter 14 Glossary  ownership Responsibility for keeping a resource alive and releasing it at the correct time.  dynamic storage Storage obtained during program execution, commonly called the heap or free store.  free store A common C++ term for dynamic storage used by allocation operations.  RAII A design pattern that connects resource acquisition with construction and resource release with destruction.  std::unique_ptr A smart pointer that expresses exclusive ownership of a dynamically managed object.  std::make_unique() A function that creates an object in dynamic storage and returns a unique_ptr that owns it.  std::shared_ptr A smart pointer that allows several pointer objects to share ownership.  control block Bookkeeping associated with shared ownership, including the count of owning shared_ptr objects.  std::weak_ptr A non-owning observer of an object managed by shared_ptr .  move An operation that transfers a resource or ownership handle without making an independent copy.  moved-from object An object that has given its resource to another object and remains valid but may be empty.  non-owning observer A pointer or reference that provides access without controlling the target's lifetime.  dangling pointer A pointer that refers to an object whose lifetime has ended.  dynamic array An array whose storage is obtained during program execution.  virtual destructor A destructor that supports correct destruction through a polymorphic base-class pointer.  object slicing The loss of derived-class state when a derived object is copied into a base object by value.  polymorphic ownership Owning objects through a base-class smart pointer while preserving virtual dispatch.  use_count() A member function that reports the current number of owning shared_ptr objects.  lock() A weak_ptr operation that attempts to create a temporary owning shared_ptr .  reset() An operation that releases a smart pointer's current ownership and may replace it with another object.  release() A unique_ptr operation that gives up ownership and returns a raw pointer.  "
+},
+{
+  "id": "chapter14_glossary_ownership-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_ownership-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Responsibility for keeping a resource alive and releasing it at the correct time. "
+},
+{
+  "id": "chapter14_glossary_dynamic_storage-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_dynamic_storage-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Storage obtained during program execution, commonly called the heap or free store. "
+},
+{
+  "id": "chapter14_glossary_free_store-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_free_store-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A common C++ term for dynamic storage used by allocation operations. "
+},
+{
+  "id": "chapter14_glossary_raii-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_raii-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A design pattern that connects resource acquisition with construction and resource release with destruction. "
+},
+{
+  "id": "chapter14_glossary_unique_ptr-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_unique_ptr-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A smart pointer that expresses exclusive ownership of a dynamically managed object. "
+},
+{
+  "id": "chapter14_glossary_make_unique-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_make_unique-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A function that creates an object in dynamic storage and returns a unique_ptr that owns it. "
+},
+{
+  "id": "chapter14_glossary_shared_ptr-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_shared_ptr-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A smart pointer that allows several pointer objects to share ownership. "
+},
+{
+  "id": "chapter14_glossary_control_block-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_control_block-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Bookkeeping associated with shared ownership, including the count of owning shared_ptr objects. "
+},
+{
+  "id": "chapter14_glossary_weak_ptr-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_weak_ptr-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A non-owning observer of an object managed by shared_ptr . "
+},
+{
+  "id": "chapter14_glossary_move-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_move-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An operation that transfers a resource or ownership handle without making an independent copy. "
+},
+{
+  "id": "chapter14_glossary_moved_from-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_moved_from-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An object that has given its resource to another object and remains valid but may be empty. "
+},
+{
+  "id": "chapter14_glossary_non_owning_observer-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_non_owning_observer-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A pointer or reference that provides access without controlling the target's lifetime. "
+},
+{
+  "id": "chapter14_glossary_dangling_pointer-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_dangling_pointer-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A pointer that refers to an object whose lifetime has ended. "
+},
+{
+  "id": "chapter14_glossary_dynamic_array-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_dynamic_array-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An array whose storage is obtained during program execution. "
+},
+{
+  "id": "chapter14_glossary_virtual_destructor-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_virtual_destructor-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A destructor that supports correct destruction through a polymorphic base-class pointer. "
+},
+{
+  "id": "chapter14_glossary_object_slicing-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_object_slicing-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The loss of derived-class state when a derived object is copied into a base object by value. "
+},
+{
+  "id": "chapter14_glossary_polymorphic_ownership-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_polymorphic_ownership-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Owning objects through a base-class smart pointer while preserving virtual dispatch. "
+},
+{
+  "id": "chapter14_glossary_use_count-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_use_count-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A member function that reports the current number of owning shared_ptr objects. "
+},
+{
+  "id": "chapter14_glossary_lock-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_lock-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A weak_ptr operation that attempts to create a temporary owning shared_ptr . "
+},
+{
+  "id": "chapter14_glossary_reset-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_reset-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An operation that releases a smart pointer's current ownership and may replace it with another object. "
+},
+{
+  "id": "chapter14_glossary_release-2",
+  "level": "2",
+  "url": "chapter14_glossary.html#chapter14_glossary_release-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A unique_ptr operation that gives up ownership and returns a raw pointer. "
+},
+{
+  "id": "chapter14_exercises",
+  "level": "1",
+  "url": "chapter14_exercises.html",
+  "type": "Exercises",
+  "number": "14.12",
+  "title": "Chapter 14 Exercises",
+  "body": " Chapter 14 Exercises   Which type best expresses one clear owner of a dynamically allocated object?   int* in every situation A raw pointer does not express ownership by itself.  std::unique_ptr<T> unique_ptr communicates exclusive ownership.  const T& A reference normally provides non-owning access.  std::weak_ptr<T> A weak pointer does not own its target.  T only when the object must be on the heap An ordinary object does not express dynamic ownership.     Select all benefits of RAII.   Cleanup is connected to object destruction. Destructors release resources automatically.  Resources are released on ordinary scope exit. Local RAII objects are destroyed at scope exit.  Cleanup can occur during exception unwinding. Stack unwinding destroys local RAII objects.  Every resource acquisition is guaranteed to succeed. RAII manages cleanup after acquisition; it does not guarantee success.  All error checking becomes unnecessary. Programs still need to check failures.     When is the managed object destroyed by std::shared_ptr ?   When the first owner is copied Copying adds an owner.  When the last owning pointer is destroyed or reset The object remains alive while an owner remains.  Whenever a weak_ptr is created A weak pointer does not own the object.  When any raw pointer is printed Observation does not release the object.  Only when delete is called manually Smart pointers perform automatic cleanup.     Select all requirements for a collection of polymorphic smart-pointer objects.   The base class provides virtual behavior. Virtual functions support dynamic dispatch.  The base class has a virtual destructor. Polymorphic destruction must reach derived cleanup.  The collection stores smart pointers to the base type. Base smart pointers can own different derived objects.  Every derived object must be copied into a base object. Copying by value can cause slicing.  The collection must use raw delete for every element. Smart pointers can perform cleanup automatically.    "
+},
+{
+  "id": "chapter14_component_exercise_ownership",
+  "level": "2",
+  "url": "chapter14_exercises.html#chapter14_component_exercise_ownership",
+  "type": "Exercise",
+  "number": "14.12.1",
+  "title": "",
+  "body": " Which type best expresses one clear owner of a dynamically allocated object?   int* in every situation A raw pointer does not express ownership by itself.  std::unique_ptr<T> unique_ptr communicates exclusive ownership.  const T& A reference normally provides non-owning access.  std::weak_ptr<T> A weak pointer does not own its target.  T only when the object must be on the heap An ordinary object does not express dynamic ownership.   "
+},
+{
+  "id": "chapter14_component_exercise_raii",
+  "level": "2",
+  "url": "chapter14_exercises.html#chapter14_component_exercise_raii",
+  "type": "Exercise",
+  "number": "14.12.2",
+  "title": "",
+  "body": " Select all benefits of RAII.   Cleanup is connected to object destruction. Destructors release resources automatically.  Resources are released on ordinary scope exit. Local RAII objects are destroyed at scope exit.  Cleanup can occur during exception unwinding. Stack unwinding destroys local RAII objects.  Every resource acquisition is guaranteed to succeed. RAII manages cleanup after acquisition; it does not guarantee success.  All error checking becomes unnecessary. Programs still need to check failures.   "
+},
+{
+  "id": "chapter14_component_exercise_shared",
+  "level": "2",
+  "url": "chapter14_exercises.html#chapter14_component_exercise_shared",
+  "type": "Exercise",
+  "number": "14.12.3",
+  "title": "",
+  "body": " When is the managed object destroyed by std::shared_ptr ?   When the first owner is copied Copying adds an owner.  When the last owning pointer is destroyed or reset The object remains alive while an owner remains.  Whenever a weak_ptr is created A weak pointer does not own the object.  When any raw pointer is printed Observation does not release the object.  Only when delete is called manually Smart pointers perform automatic cleanup.   "
+},
+{
+  "id": "chapter14_component_exercise_polymorphism",
+  "level": "2",
+  "url": "chapter14_exercises.html#chapter14_component_exercise_polymorphism",
+  "type": "Exercise",
+  "number": "14.12.4",
+  "title": "",
+  "body": " Select all requirements for a collection of polymorphic smart-pointer objects.   The base class provides virtual behavior. Virtual functions support dynamic dispatch.  The base class has a virtual destructor. Polymorphic destruction must reach derived cleanup.  The collection stores smart pointers to the base type. Base smart pointers can own different derived objects.  Every derived object must be copied into a base object. Copying by value can cause slicing.  The collection must use raw delete for every element. Smart pointers can perform cleanup automatically.   "
+},
+{
+  "id": "chapter14_mixed_up_code",
+  "level": "1",
+  "url": "chapter14_mixed_up_code.html",
+  "type": "Exercises",
+  "number": "14.13",
+  "title": "Chapter 14 Mixed-Up Code Practice",
+  "body": " Chapter 14 Mixed-Up Code Practice   Arrange the blocks to create and use an exclusively owned integer.   auto value_pointer = std::make_unique<int>(42);  std::cout << *value_pointer;  delete value_pointer;  value_pointer = nullptr;     Arrange the blocks to safely use a weak pointer.   auto owner = std::make_shared<int>(42);  std::weak_ptr<int> observer = owner;  if (auto locked = observer.lock()) {  std::cout << *locked;  }  std::cout << *observer;     Arrange the blocks to add an owned derived object to a polymorphic collection.   std::vector<std::unique_ptr<Shape2D>> shapes;  shapes.push_back(std::make_unique<Circle>(2.0));  for (const auto& shape : shapes) {  std::cout << shape->calculate_area();  }  delete shapes;    "
+},
+{
+  "id": "chapter14_mixed_up_unique_ptr",
+  "level": "2",
+  "url": "chapter14_mixed_up_code.html#chapter14_mixed_up_unique_ptr",
+  "type": "Exercise",
+  "number": "14.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to create and use an exclusively owned integer.   auto value_pointer = std::make_unique<int>(42);  std::cout << *value_pointer;  delete value_pointer;  value_pointer = nullptr;   "
+},
+{
+  "id": "chapter14_mixed_up_weak_ptr",
+  "level": "2",
+  "url": "chapter14_mixed_up_code.html#chapter14_mixed_up_weak_ptr",
+  "type": "Exercise",
+  "number": "14.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to safely use a weak pointer.   auto owner = std::make_shared<int>(42);  std::weak_ptr<int> observer = owner;  if (auto locked = observer.lock()) {  std::cout << *locked;  }  std::cout << *observer;   "
+},
+{
+  "id": "chapter14_mixed_up_polymorphic",
+  "level": "2",
+  "url": "chapter14_mixed_up_code.html#chapter14_mixed_up_polymorphic",
+  "type": "Exercise",
+  "number": "14.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to add an owned derived object to a polymorphic collection.   std::vector<std::unique_ptr<Shape2D>> shapes;  shapes.push_back(std::make_unique<Circle>(2.0));  for (const auto& shape : shapes) {  std::cout << shape->calculate_area();  }  delete shapes;   "
+},
+{
+  "id": "chapter14_coding_practice",
+  "level": "1",
+  "url": "chapter14_coding_practice.html",
+  "type": "Exercises",
+  "number": "14.14",
+  "title": "Chapter 14 Coding Practice",
+  "body": " Chapter 14 Coding Practice   Build a Resource Owner  Write a small class representing a dynamically allocated report. Store the report through std::unique_ptr , provide a function that observes it through a const reference, and demonstrate that no manual delete is needed.    Design a Shared Tree Node  Define a TreeNode class with a value, a std::shared_ptr to a child, and a std::weak_ptr to its parent. Build a small tree, use lock() to inspect the parent, and explain why the weak parent link avoids an ownership cycle.    Build a Smart-Pointer Shape Gallery  Define an abstract Shape2D class with a virtual destructor and a pure virtual area function. Implement at least three derived shapes, store them in std::vector<std::unique_ptr<Shape2D>> , print their areas through virtual dispatch, and explain which objects own the shapes.   "
+},
+{
+  "id": "chapter14_coding_unique_owner",
+  "level": "2",
+  "url": "chapter14_coding_practice.html#chapter14_coding_unique_owner",
+  "type": "Exercise",
+  "number": "14.14.1",
+  "title": "Build a Resource Owner.",
+  "body": " Build a Resource Owner  Write a small class representing a dynamically allocated report. Store the report through std::unique_ptr , provide a function that observes it through a const reference, and demonstrate that no manual delete is needed.  "
+},
+{
+  "id": "chapter14_coding_shared_tree",
+  "level": "2",
+  "url": "chapter14_coding_practice.html#chapter14_coding_shared_tree",
+  "type": "Exercise",
+  "number": "14.14.2",
+  "title": "Design a Shared Tree Node.",
+  "body": " Design a Shared Tree Node  Define a TreeNode class with a value, a std::shared_ptr to a child, and a std::weak_ptr to its parent. Build a small tree, use lock() to inspect the parent, and explain why the weak parent link avoids an ownership cycle.  "
+},
+{
+  "id": "chapter14_coding_polymorphic_gallery",
+  "level": "2",
+  "url": "chapter14_coding_practice.html#chapter14_coding_polymorphic_gallery",
+  "type": "Exercise",
+  "number": "14.14.3",
+  "title": "Build a Smart-Pointer Shape Gallery.",
+  "body": " Build a Smart-Pointer Shape Gallery  Define an abstract Shape2D class with a virtual destructor and a pure virtual area function. Implement at least three derived shapes, store them in std::vector<std::unique_ptr<Shape2D>> , print their areas through virtual dispatch, and explain which objects own the shapes.  "
+},
+{
+  "id": "chapter15_why_templates_exist",
+  "level": "1",
+  "url": "chapter15_why_templates_exist.html",
+  "type": "Section",
+  "number": "15.1",
+  "title": "Why Templates Exist",
+  "body": " Why Templates Exist  A program often performs the same operation on different types. For example, finding the larger value of two integers and finding the larger value of two doubles require the same algorithm. A template lets the programmer describe that algorithm once and allow the compiler to create type-specific versions when needed.   Repeating an algorithm for several types   Two functions with the same algorithm   #include <iostream> int choose_larger_int(int first, int second) { if (first > second) { return first; } return second; } double choose_larger_double(double first, double second) { if (first > second) { return first; } return second; } int main() { std::cout << choose_larger_int(8, 12) << '\\n'; std::cout << choose_larger_double(4.5, 3.2) << '\\n'; return 0; }    The two functions differ only in the type name. Templates remove this duplication while preserving type checking. The compiler still creates code that works with a particular type; the programmer does not give up compile-time type safety.    Generic programming   Generic programming designs algorithms and data structures in terms of the operations they need rather than one fixed data type. A function template can work with any type that supports the operations used in its body.   Template vocabulary       Term  Meaning  Example   Template A pattern for generating type-specific code. template<typename T>  Template parameter A placeholder supplied by the user or compiler. T  Instantiation A generated version for a particular type or value. choose_larger<int>  Generic algorithm An algorithm expressed independently of one fixed type. Choosing the larger value      Templates already used in the standard library  Earlier chapters used template classes without defining templates: std::vector<int> , std::array<double, 5> , std::unique_ptr<Shape2D> , and std::shared_ptr<int> . Chapter 15 explains how such generic library components are designed. Using a template class and defining a template class are related but different skills.    Exercises   What problem do templates primarily solve?   They remove all compile-time type checking. Templates preserve compile-time type checking.  They reduce repeated type-specific implementations of the same algorithm. A template expresses a reusable pattern.  They make every value a string. Templates can work with many different types.  They replace all classes with functions. Both functions and classes can be templates.  They postpone every error until the program runs. Template requirements are checked during compilation.     Select all examples of template-based standard-library types.   std::vector<int> std::vector is a class template.  std::array<double, 5> std::array has type and size template parameters.  std::unique_ptr<Shape2D> unique_ptr is a class template.  A variable named total A variable is not automatically a template.  A non-template function named report_total() A function is a template only when it has a template declaration.     What does a template provide to the compiler?   A fixed runtime object shared by every type A template is a compile-time pattern.  A pattern from which type-specific code can be generated The compiler uses the pattern during instantiation.  A replacement for every function call Templates generate code only when their specializations are used.  A way to avoid all type checking Templates preserve compile-time checking.  A file format for storing generic data Templates describe C++ code, not file formats.     Select all advantages of generic programming with templates.   It can reduce repeated type-specific code. One template can express a reusable algorithm.  It can preserve type checking for each used type. Instantiation checks operations for the selected type.  It can support user-defined types that meet the required operations. Templates depend on supported operations rather than a fixed inheritance hierarchy.  It guarantees that every type supports every operation. A type must still meet the template's requirements.  It moves all errors from compilation to runtime. Many template errors are diagnosed during compilation.     Arrange the blocks for the beginning of a function template.   template <typename T>  T choose_larger(T first, T second) {  return first > second ? first : second;  }  template <int T>     "
+},
+{
+  "id": "chapter15_why_templates_exist-2",
+  "level": "2",
+  "url": "chapter15_why_templates_exist.html#chapter15_why_templates_exist-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A program often performs the same operation on different types. For example, finding the larger value of two integers and finding the larger value of two doubles require the same algorithm. A template lets the programmer describe that algorithm once and allow the compiler to create type-specific versions when needed. "
+},
+{
+  "id": "chapter15_subsection_repeated_type_logic",
+  "level": "2",
+  "url": "chapter15_why_templates_exist.html#chapter15_subsection_repeated_type_logic",
+  "type": "Subsection",
+  "number": "15.1.1",
+  "title": "Repeating an algorithm for several types",
+  "body": " Repeating an algorithm for several types   Two functions with the same algorithm   #include <iostream> int choose_larger_int(int first, int second) { if (first > second) { return first; } return second; } double choose_larger_double(double first, double second) { if (first > second) { return first; } return second; } int main() { std::cout << choose_larger_int(8, 12) << '\\n'; std::cout << choose_larger_double(4.5, 3.2) << '\\n'; return 0; }    The two functions differ only in the type name. Templates remove this duplication while preserving type checking. The compiler still creates code that works with a particular type; the programmer does not give up compile-time type safety.  "
+},
+{
+  "id": "chapter15_subsection_generic_programming",
+  "level": "2",
+  "url": "chapter15_why_templates_exist.html#chapter15_subsection_generic_programming",
+  "type": "Subsection",
+  "number": "15.1.2",
+  "title": "Generic programming",
+  "body": " Generic programming   Generic programming designs algorithms and data structures in terms of the operations they need rather than one fixed data type. A function template can work with any type that supports the operations used in its body.   Template vocabulary       Term  Meaning  Example   Template A pattern for generating type-specific code. template<typename T>  Template parameter A placeholder supplied by the user or compiler. T  Instantiation A generated version for a particular type or value. choose_larger<int>  Generic algorithm An algorithm expressed independently of one fixed type. Choosing the larger value    "
+},
+{
+  "id": "chapter15_subsection_library_templates",
+  "level": "2",
+  "url": "chapter15_why_templates_exist.html#chapter15_subsection_library_templates",
+  "type": "Subsection",
+  "number": "15.1.3",
+  "title": "Templates already used in the standard library",
+  "body": " Templates already used in the standard library  Earlier chapters used template classes without defining templates: std::vector<int> , std::array<double, 5> , std::unique_ptr<Shape2D> , and std::shared_ptr<int> . Chapter 15 explains how such generic library components are designed. Using a template class and defining a template class are related but different skills.  "
+},
+{
+  "id": "exercises_chapter15_why_templates",
+  "level": "2",
+  "url": "chapter15_why_templates_exist.html#exercises_chapter15_why_templates",
+  "type": "Exercises",
+  "number": "15.1.4",
+  "title": "Exercises",
+  "body": " Exercises   What problem do templates primarily solve?   They remove all compile-time type checking. Templates preserve compile-time type checking.  They reduce repeated type-specific implementations of the same algorithm. A template expresses a reusable pattern.  They make every value a string. Templates can work with many different types.  They replace all classes with functions. Both functions and classes can be templates.  They postpone every error until the program runs. Template requirements are checked during compilation.     Select all examples of template-based standard-library types.   std::vector<int> std::vector is a class template.  std::array<double, 5> std::array has type and size template parameters.  std::unique_ptr<Shape2D> unique_ptr is a class template.  A variable named total A variable is not automatically a template.  A non-template function named report_total() A function is a template only when it has a template declaration.     What does a template provide to the compiler?   A fixed runtime object shared by every type A template is a compile-time pattern.  A pattern from which type-specific code can be generated The compiler uses the pattern during instantiation.  A replacement for every function call Templates generate code only when their specializations are used.  A way to avoid all type checking Templates preserve compile-time checking.  A file format for storing generic data Templates describe C++ code, not file formats.     Select all advantages of generic programming with templates.   It can reduce repeated type-specific code. One template can express a reusable algorithm.  It can preserve type checking for each used type. Instantiation checks operations for the selected type.  It can support user-defined types that meet the required operations. Templates depend on supported operations rather than a fixed inheritance hierarchy.  It guarantees that every type supports every operation. A type must still meet the template's requirements.  It moves all errors from compilation to runtime. Many template errors are diagnosed during compilation.     Arrange the blocks for the beginning of a function template.   template <typename T>  T choose_larger(T first, T second) {  return first > second ? first : second;  }  template <int T>    "
+},
+{
+  "id": "chapter15_function_templates",
+  "level": "1",
+  "url": "chapter15_function_templates.html",
+  "type": "Section",
+  "number": "15.2",
+  "title": "Function Templates",
+  "body": " Function Templates  A function template begins with a template declaration. The declaration introduces one or more template parameters, which act as placeholders for types or values. The function body uses the parameter as if it were an ordinary type name.   Function-template syntax   A function template for comparable values   #include <iostream> #include <string> template <typename T> T choose_larger(T first, T second) { if (first > second) { return first; } return second; } int main() { std::cout << choose_larger(8, 12) << '\\n'; std::cout << choose_larger(4.5, 3.2) << '\\n'; std::cout << choose_larger( std::string{\"maple\"}, std::string{\"oak\"} ) << '\\n'; return 0; }    The compiler generates an int version, a double version, and a std::string version because those calls use different types. Each type must support the greater-than operation used by the function body.    Instantiation creates a usable function  The template itself is a pattern, not one ordinary function that can accept every possible type at run time. When the compiler sees a call, it substitutes the deduced template arguments and checks the resulting function. This process is called template instantiation .   From template to function call       Stage  Example  What happens   Template definition T choose_larger(T, T) The compiler stores a reusable pattern.  Function call choose_larger(8, 12) The compiler deduces T as int .  Instantiation choose_larger<int> The compiler checks and generates the integer version.      Operations required by a template  A template does not automatically work with every type. The type must support every operation used by the instantiated function. If a type does not support > , the compiler reports an error when the program tries to instantiate choose_larger() for that type.    Exercises   What does T represent in template<typename T> ?   A variable that always stores an integer T is a template parameter.  A placeholder for a type supplied during instantiation The compiler replaces T with a specific type.  The name of the executable file Template parameters describe generated code.  A runtime input stream Template parameters are handled during compilation.  A value that can change type while the program runs T is replaced during template instantiation.     Select all types that can work with choose_larger() as written.   int Integers support comparison with > .  double Floating-point values support comparison with > .  std::string Strings support lexicographical comparison.  A class with no comparison operation The instantiated function needs the operation used in its body.  A type that cannot be compared with > The function body requires the greater-than operation.     Select all statements that describe a function-template call correctly.   The compiler can deduce a template argument from a function argument. Function arguments often provide the information needed for deduction.  The resulting function must support every operation used in its body. Instantiation checks the requirements of the selected type.  Different calls can cause different specializations to be generated. Each used type can produce a corresponding function specialization.  The template body is selected by user input while the program runs. Template selection occurs during compilation.  Every possible type is instantiated even if the program never uses it. Instantiation is generally needed only for used specializations.     What must be true for choose_larger(first, second) to be instantiated?   Both arguments must be pointers. The template is not limited to pointers.  The selected type must support the greater-than operation. The function body uses > .  The arguments must always be strings. The function can work with several comparable types.  The function must receive input from std::cin . Template instantiation does not require keyboard input.  The type must inherit from a common base class. Templates use required operations, not necessarily inheritance.     Arrange the blocks to define a function template that returns the first value.   template <typename T>  T return_first(T first, T second) {  return first;  }  typename template <T>     "
+},
+{
+  "id": "chapter15_function_templates-2",
+  "level": "2",
+  "url": "chapter15_function_templates.html#chapter15_function_templates-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A function template begins with a template declaration. The declaration introduces one or more template parameters, which act as placeholders for types or values. The function body uses the parameter as if it were an ordinary type name. "
+},
+{
+  "id": "chapter15_subsection_function_template_syntax",
+  "level": "2",
+  "url": "chapter15_function_templates.html#chapter15_subsection_function_template_syntax",
+  "type": "Subsection",
+  "number": "15.2.1",
+  "title": "Function-template syntax",
+  "body": " Function-template syntax   A function template for comparable values   #include <iostream> #include <string> template <typename T> T choose_larger(T first, T second) { if (first > second) { return first; } return second; } int main() { std::cout << choose_larger(8, 12) << '\\n'; std::cout << choose_larger(4.5, 3.2) << '\\n'; std::cout << choose_larger( std::string{\"maple\"}, std::string{\"oak\"} ) << '\\n'; return 0; }    The compiler generates an int version, a double version, and a std::string version because those calls use different types. Each type must support the greater-than operation used by the function body.  "
+},
+{
+  "id": "chapter15_subsection_template_instantiation",
+  "level": "2",
+  "url": "chapter15_function_templates.html#chapter15_subsection_template_instantiation",
+  "type": "Subsection",
+  "number": "15.2.2",
+  "title": "Instantiation creates a usable function",
+  "body": " Instantiation creates a usable function  The template itself is a pattern, not one ordinary function that can accept every possible type at run time. When the compiler sees a call, it substitutes the deduced template arguments and checks the resulting function. This process is called template instantiation .   From template to function call       Stage  Example  What happens   Template definition T choose_larger(T, T) The compiler stores a reusable pattern.  Function call choose_larger(8, 12) The compiler deduces T as int .  Instantiation choose_larger<int> The compiler checks and generates the integer version.    "
+},
+{
+  "id": "chapter15_subsection_template_requirements",
+  "level": "2",
+  "url": "chapter15_function_templates.html#chapter15_subsection_template_requirements",
+  "type": "Subsection",
+  "number": "15.2.3",
+  "title": "Operations required by a template",
+  "body": " Operations required by a template  A template does not automatically work with every type. The type must support every operation used by the instantiated function. If a type does not support > , the compiler reports an error when the program tries to instantiate choose_larger() for that type.  "
+},
+{
+  "id": "exercises_chapter15_function_templates",
+  "level": "2",
+  "url": "chapter15_function_templates.html#exercises_chapter15_function_templates",
+  "type": "Exercises",
+  "number": "15.2.4",
+  "title": "Exercises",
+  "body": " Exercises   What does T represent in template<typename T> ?   A variable that always stores an integer T is a template parameter.  A placeholder for a type supplied during instantiation The compiler replaces T with a specific type.  The name of the executable file Template parameters describe generated code.  A runtime input stream Template parameters are handled during compilation.  A value that can change type while the program runs T is replaced during template instantiation.     Select all types that can work with choose_larger() as written.   int Integers support comparison with > .  double Floating-point values support comparison with > .  std::string Strings support lexicographical comparison.  A class with no comparison operation The instantiated function needs the operation used in its body.  A type that cannot be compared with > The function body requires the greater-than operation.     Select all statements that describe a function-template call correctly.   The compiler can deduce a template argument from a function argument. Function arguments often provide the information needed for deduction.  The resulting function must support every operation used in its body. Instantiation checks the requirements of the selected type.  Different calls can cause different specializations to be generated. Each used type can produce a corresponding function specialization.  The template body is selected by user input while the program runs. Template selection occurs during compilation.  Every possible type is instantiated even if the program never uses it. Instantiation is generally needed only for used specializations.     What must be true for choose_larger(first, second) to be instantiated?   Both arguments must be pointers. The template is not limited to pointers.  The selected type must support the greater-than operation. The function body uses > .  The arguments must always be strings. The function can work with several comparable types.  The function must receive input from std::cin . Template instantiation does not require keyboard input.  The type must inherit from a common base class. Templates use required operations, not necessarily inheritance.     Arrange the blocks to define a function template that returns the first value.   template <typename T>  T return_first(T first, T second) {  return first;  }  typename template <T>    "
+},
+{
+  "id": "chapter15_type_deduction_and_explicit_arguments",
+  "level": "1",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html",
+  "type": "Section",
+  "number": "15.3",
+  "title": "Type Deduction and Explicit Template Arguments",
+  "body": " Type Deduction and Explicit Template Arguments  In many function-template calls, the compiler deduces template arguments from the function arguments. The programmer can also provide an explicit template argument when deduction needs guidance or when a particular result type is desired.   Deduction from function arguments   The compiler deduces the template type   #include <iostream> #include <string> template <typename T> void print_value(const T& value) { std::cout << value << '\\n'; } int main() { int count{4}; double temperature{21.5}; std::string message{\"Ready\"}; print_value(count); print_value(temperature); print_value(message); return 0; }    The compiler deduces T as int , double , and std::string for the three calls. Because the parameter is a constant reference, the function can accept both named variables and temporary values without copying the object.    Providing an explicit type   Requesting a particular template type   #include <iostream> template <typename T> T calculate_ratio(T numerator, T denominator) { return numerator \/ denominator; } int main() { std::cout << calculate_ratio(7.0, 2.0) << '\\n'; std::cout << calculate_ratio<double>(7, 2) << '\\n'; return 0; }    In the second call, <double> explicitly supplies the template argument. The integer arguments are converted to double for the instantiated function. The call without an explicit argument deduces T from the argument types.    Limits of deduction  Deduction must produce one consistent template argument for each parameter. A function template declared as T combine(T first, T second) cannot deduce one T from an int argument and a double argument. An explicit argument such as combine<double>(4, 2.5) can provide the intended type when the conversions are valid.    Exercises   What does the compiler do in print_value(message) ?   It always deduces T as int . The argument's type influences deduction.  It deduces T as std::string . The argument is a string object.  It delays all type checking until the program runs. Template instantiation and checking occur during compilation.  It converts the string into a pointer automatically. Nothing in this call requests pointer conversion.  It makes the function independent of the argument type. The argument type is exactly what guides deduction.     Select all reasons to provide an explicit template argument.   Deduction cannot determine one consistent type. Mixed argument types can require guidance.  The programmer wants a particular result type. An explicit argument can request a conversion.  The function has no argument from which to deduce a type. A template parameter may need to be supplied explicitly.  Explicit arguments make templates run after compilation. They affect compilation, not runtime timing.  They guarantee that every conversion is safe. Explicit arguments select types but do not eliminate all conversion issues.     What does calculate_ratio<double>(7, 2) explicitly specify?   The number of function calls Angle brackets provide template arguments.  The template's result type parameter as double The explicit argument selects the template type.  The value of the first argument as double only The template argument applies to the template parameter.  That the function runs after compilation Explicit arguments affect compilation.  That both input values must already be doubles Conversions may occur when the function is instantiated.     Select all situations in which an explicit template argument can be helpful.   Two arguments would otherwise lead to conflicting deductions. An explicit type can resolve the intended specialization.  The programmer wants a particular result type. The explicit argument communicates that choice.  The template parameter cannot be deduced from the function arguments. An explicit argument supplies missing information.  The programmer wants to delay all checking until runtime. Template arguments are handled during compilation.  The function has no template parameters. Explicit template arguments apply only to templates.     Arrange the blocks to call a function template with an explicit type.   calculate_ratio<double>(  7, 2  );  calculate_ratio<int>(7, 2.0);     "
+},
+{
+  "id": "chapter15_type_deduction_and_explicit_arguments-2",
+  "level": "2",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html#chapter15_type_deduction_and_explicit_arguments-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "In many function-template calls, the compiler deduces template arguments from the function arguments. The programmer can also provide an explicit template argument when deduction needs guidance or when a particular result type is desired. "
+},
+{
+  "id": "chapter15_subsection_deduced_type",
+  "level": "2",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_deduced_type",
+  "type": "Subsection",
+  "number": "15.3.1",
+  "title": "Deduction from function arguments",
+  "body": " Deduction from function arguments   The compiler deduces the template type   #include <iostream> #include <string> template <typename T> void print_value(const T& value) { std::cout << value << '\\n'; } int main() { int count{4}; double temperature{21.5}; std::string message{\"Ready\"}; print_value(count); print_value(temperature); print_value(message); return 0; }    The compiler deduces T as int , double , and std::string for the three calls. Because the parameter is a constant reference, the function can accept both named variables and temporary values without copying the object.  "
+},
+{
+  "id": "chapter15_subsection_explicit_template_argument",
+  "level": "2",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_explicit_template_argument",
+  "type": "Subsection",
+  "number": "15.3.2",
+  "title": "Providing an explicit type",
+  "body": " Providing an explicit type   Requesting a particular template type   #include <iostream> template <typename T> T calculate_ratio(T numerator, T denominator) { return numerator \/ denominator; } int main() { std::cout << calculate_ratio(7.0, 2.0) << '\\n'; std::cout << calculate_ratio<double>(7, 2) << '\\n'; return 0; }    In the second call, <double> explicitly supplies the template argument. The integer arguments are converted to double for the instantiated function. The call without an explicit argument deduces T from the argument types.  "
+},
+{
+  "id": "chapter15_subsection_deduction_limits",
+  "level": "2",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_deduction_limits",
+  "type": "Subsection",
+  "number": "15.3.3",
+  "title": "Limits of deduction",
+  "body": " Limits of deduction  Deduction must produce one consistent template argument for each parameter. A function template declared as T combine(T first, T second) cannot deduce one T from an int argument and a double argument. An explicit argument such as combine<double>(4, 2.5) can provide the intended type when the conversions are valid.  "
+},
+{
+  "id": "exercises_chapter15_type_deduction",
+  "level": "2",
+  "url": "chapter15_type_deduction_and_explicit_arguments.html#exercises_chapter15_type_deduction",
+  "type": "Exercises",
+  "number": "15.3.4",
+  "title": "Exercises",
+  "body": " Exercises   What does the compiler do in print_value(message) ?   It always deduces T as int . The argument's type influences deduction.  It deduces T as std::string . The argument is a string object.  It delays all type checking until the program runs. Template instantiation and checking occur during compilation.  It converts the string into a pointer automatically. Nothing in this call requests pointer conversion.  It makes the function independent of the argument type. The argument type is exactly what guides deduction.     Select all reasons to provide an explicit template argument.   Deduction cannot determine one consistent type. Mixed argument types can require guidance.  The programmer wants a particular result type. An explicit argument can request a conversion.  The function has no argument from which to deduce a type. A template parameter may need to be supplied explicitly.  Explicit arguments make templates run after compilation. They affect compilation, not runtime timing.  They guarantee that every conversion is safe. Explicit arguments select types but do not eliminate all conversion issues.     What does calculate_ratio<double>(7, 2) explicitly specify?   The number of function calls Angle brackets provide template arguments.  The template's result type parameter as double The explicit argument selects the template type.  The value of the first argument as double only The template argument applies to the template parameter.  That the function runs after compilation Explicit arguments affect compilation.  That both input values must already be doubles Conversions may occur when the function is instantiated.     Select all situations in which an explicit template argument can be helpful.   Two arguments would otherwise lead to conflicting deductions. An explicit type can resolve the intended specialization.  The programmer wants a particular result type. The explicit argument communicates that choice.  The template parameter cannot be deduced from the function arguments. An explicit argument supplies missing information.  The programmer wants to delay all checking until runtime. Template arguments are handled during compilation.  The function has no template parameters. Explicit template arguments apply only to templates.     Arrange the blocks to call a function template with an explicit type.   calculate_ratio<double>(  7, 2  );  calculate_ratio<int>(7, 2.0);    "
+},
+{
+  "id": "chapter15_template_parameters_references_and_overloading",
+  "level": "1",
+  "url": "chapter15_template_parameters_references_and_overloading.html",
+  "type": "Section",
+  "number": "15.4",
+  "title": "Template Parameters, References, and Overloading",
+  "body": " Template Parameters, References, and Overloading  Template parameters follow the same design choices as ordinary function parameters. A template can receive values by value, by reference, or by constant reference. The choice affects copying, modification, and which arguments are accepted.   Choosing template parameter forms   Modifying through a template reference   #include <iostream> template <typename T> void replace_if_larger(T& current, const T& candidate) { if (candidate > current) { current = candidate; } } int main() { int largest_score{84}; replace_if_larger(largest_score, 91); std::cout << largest_score << '\\n'; return 0; }    The first parameter is a non-constant reference because the function may modify the caller's object. The second is a constant reference because the function only reads it and should avoid an unnecessary copy. Both parameters use the same deduced type T .    Overloading and templates  Function templates participate in overload resolution along with ordinary functions and other templates. A non-template overload can be selected when it is a better match for the call. Overloading does not mean that a template can use operations unsupported by the chosen type.   Common template parameter forms       Form  Effect  Useful when...   T value Receives a copy or movable value. The function needs an independent value.  T& value Aliases and may modify the caller's object. The function must update an existing object.  const T& value Reads without copying or modifying the object. The function only needs to inspect a potentially large object.  T* Receives an address and can represent null. An optional non-owning object is appropriate.      Operations still must be supported  The template parameter form does not create operations. In replace_if_larger() , the type must support comparison with > and assignment through the first reference. A type that lacks either required operation cannot instantiate the function successfully.    Exercises   Why is the first parameter of replace_if_larger() a non-constant reference?   It allows the function to delete the object. Reference type does not determine ownership.  It allows the function to update the caller's object without copying it. The function assigns to current .  It makes every type comparable. The type still needs the required operations.  It makes the object global. A reference parameter does not change storage duration.  It makes the parameter a dynamically allocated object. A reference parameter does not allocate an object.     Select all accurate statements about template parameters.   const T& can avoid copying a large object. The function reads the caller's object through a reference.  T& can modify the caller's object. A non-constant reference permits assignment.  A template still depends on operations used in its body. Generic does not mean operation-free.  Every template parameter must be passed by value. Templates support several parameter forms.  A const T& parameter always transfers ownership. A reference parameter normally provides access without ownership.     Why might a template use const T& as a parameter?   To force every argument to be dynamically allocated A reference does not perform dynamic allocation.  To inspect a potentially large object without copying it A constant reference can avoid a copy while preventing modification.  To make the argument global Parameter passing does not change global scope.  To allow the function to delete the argument A reference parameter does not imply ownership.  To guarantee that every type supports comparison Required operations still depend on the function body.     Select all accurate statements about template parameter design.   A parameter type can be a value, reference, or pointer. Template parameters can use ordinary C++ parameter forms.  T& can allow a function to modify the caller's object. A non-constant reference permits modification.  const T& can accept a read-only object without copying it. Const reference parameters are useful for large objects.  A reference parameter automatically transfers ownership. Access and ownership are different ideas.  Every template parameter must use the same passing strategy. Each function parameter can be designed independently.     Arrange the blocks to define a template that modifies its argument.   template <typename T>  void set_zero(T& value) {  value = T{};  }  void set_zero(const T& value) {     "
+},
+{
+  "id": "chapter15_template_parameters_references_and_overloading-2",
+  "level": "2",
+  "url": "chapter15_template_parameters_references_and_overloading.html#chapter15_template_parameters_references_and_overloading-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Template parameters follow the same design choices as ordinary function parameters. A template can receive values by value, by reference, or by constant reference. The choice affects copying, modification, and which arguments are accepted. "
+},
+{
+  "id": "chapter15_subsection_template_parameter_design",
+  "level": "2",
+  "url": "chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_parameter_design",
+  "type": "Subsection",
+  "number": "15.4.1",
+  "title": "Choosing template parameter forms",
+  "body": " Choosing template parameter forms   Modifying through a template reference   #include <iostream> template <typename T> void replace_if_larger(T& current, const T& candidate) { if (candidate > current) { current = candidate; } } int main() { int largest_score{84}; replace_if_larger(largest_score, 91); std::cout << largest_score << '\\n'; return 0; }    The first parameter is a non-constant reference because the function may modify the caller's object. The second is a constant reference because the function only reads it and should avoid an unnecessary copy. Both parameters use the same deduced type T .  "
+},
+{
+  "id": "chapter15_subsection_template_overloading",
+  "level": "2",
+  "url": "chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_overloading",
+  "type": "Subsection",
+  "number": "15.4.2",
+  "title": "Overloading and templates",
+  "body": " Overloading and templates  Function templates participate in overload resolution along with ordinary functions and other templates. A non-template overload can be selected when it is a better match for the call. Overloading does not mean that a template can use operations unsupported by the chosen type.   Common template parameter forms       Form  Effect  Useful when...   T value Receives a copy or movable value. The function needs an independent value.  T& value Aliases and may modify the caller's object. The function must update an existing object.  const T& value Reads without copying or modifying the object. The function only needs to inspect a potentially large object.  T* Receives an address and can represent null. An optional non-owning object is appropriate.    "
+},
+{
+  "id": "chapter15_subsection_template_operation_requirements",
+  "level": "2",
+  "url": "chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_operation_requirements",
+  "type": "Subsection",
+  "number": "15.4.3",
+  "title": "Operations still must be supported",
+  "body": " Operations still must be supported  The template parameter form does not create operations. In replace_if_larger() , the type must support comparison with > and assignment through the first reference. A type that lacks either required operation cannot instantiate the function successfully.  "
+},
+{
+  "id": "exercises_chapter15_template_parameters",
+  "level": "2",
+  "url": "chapter15_template_parameters_references_and_overloading.html#exercises_chapter15_template_parameters",
+  "type": "Exercises",
+  "number": "15.4.4",
+  "title": "Exercises",
+  "body": " Exercises   Why is the first parameter of replace_if_larger() a non-constant reference?   It allows the function to delete the object. Reference type does not determine ownership.  It allows the function to update the caller's object without copying it. The function assigns to current .  It makes every type comparable. The type still needs the required operations.  It makes the object global. A reference parameter does not change storage duration.  It makes the parameter a dynamically allocated object. A reference parameter does not allocate an object.     Select all accurate statements about template parameters.   const T& can avoid copying a large object. The function reads the caller's object through a reference.  T& can modify the caller's object. A non-constant reference permits assignment.  A template still depends on operations used in its body. Generic does not mean operation-free.  Every template parameter must be passed by value. Templates support several parameter forms.  A const T& parameter always transfers ownership. A reference parameter normally provides access without ownership.     Why might a template use const T& as a parameter?   To force every argument to be dynamically allocated A reference does not perform dynamic allocation.  To inspect a potentially large object without copying it A constant reference can avoid a copy while preventing modification.  To make the argument global Parameter passing does not change global scope.  To allow the function to delete the argument A reference parameter does not imply ownership.  To guarantee that every type supports comparison Required operations still depend on the function body.     Select all accurate statements about template parameter design.   A parameter type can be a value, reference, or pointer. Template parameters can use ordinary C++ parameter forms.  T& can allow a function to modify the caller's object. A non-constant reference permits modification.  const T& can accept a read-only object without copying it. Const reference parameters are useful for large objects.  A reference parameter automatically transfers ownership. Access and ownership are different ideas.  Every template parameter must use the same passing strategy. Each function parameter can be designed independently.     Arrange the blocks to define a template that modifies its argument.   template <typename T>  void set_zero(T& value) {  value = T{};  }  void set_zero(const T& value) {    "
+},
+{
+  "id": "chapter15_class_templates",
+  "level": "1",
+  "url": "chapter15_class_templates.html",
+  "type": "Section",
+  "number": "15.5",
+  "title": "Class Templates",
+  "body": " Class Templates  A class template describes a family of related classes. The template parameter can determine the type of a data member, constructor parameter, or member-function return value. Each specialization is a distinct class type.   A simple class template   A box that stores one value of any supported type   #include <iostream> #include <string> template <typename T> class Box { private: T value; public: Box(const T& starting_value) : value{starting_value} { } const T& get_value() const { return value; } }; int main() { Box<int> integer_box{42}; Box<std::string> string_box{\"ready\"}; std::cout << integer_box.get_value() << '\\n'; std::cout << string_box.get_value() << '\\n'; return 0; }     Box<int> and Box<std::string> are different class types generated from the same class-template pattern. The member function must work with the operations supported by the chosen type.    Multiple class-template parameters   A pair that stores two potentially different types   #include <iostream> #include <string> template <typename First, typename Second> class Pair { private: First first; Second second; public: Pair(const First& starting_first, const Second& starting_second) : first{starting_first}, second{starting_second} { } const First& get_first() const { return first; } const Second& get_second() const { return second; } }; int main() { Pair<std::string, int> student{\"Maya\", 20}; std::cout << student.get_first() << '\\n'; std::cout << student.get_second() << '\\n'; return 0; }      Designing the public interface  A class template should still protect its data and present a clear public interface. The template parameter does not remove the need for invariants, const-correctness, constructors, or meaningful member functions. Generic classes should communicate what operations their stored types must support.    Exercises   What is Box<int> ?   A runtime conversion of every value to an integer The notation names a class-template specialization.  A class generated from Box with int as its type argument The template parameter becomes int .  A pointer to the class template Angle brackets supply template arguments.  A function overload This is a class-template specialization.  A runtime container that can change its element type The type argument selects a class at compile time.     Select all true statements about class templates.   A class template can have multiple type parameters. Pair<First, Second> has two.  Each specialization is a distinct class type. Box<int> and Box<double> are different types.  Member functions can use the template parameters. They determine members, parameters, and return values.  A class template is always instantiated for every C++ type. Instantiation occurs when a specialization is needed.  All specializations must have identical data members. A specialization can use its template arguments in its design.     What is the relationship between Box<int> and Box<std::string> ?   They are two variables of exactly the same concrete type. Different template arguments produce different specializations.  They are distinct class-template specializations generated from one pattern. The template parameter changes the resulting class type.  One is a function and the other is a class. Both are class-template specializations.  They must store values in the same representation. The stored type can change the representation.  They are automatically related by inheritance. Template specializations are not automatically base and derived classes.     Select all good design practices for a class template.   Protect representation with private data when appropriate. Generic types still need encapsulation.  Document operations required of the template argument. Users need to know what the stored type must support.  Provide a clear public interface. A template does not remove the need for good class design.  Expose every member publicly to simplify every specialization. Public data can weaken invariants.  Assume every possible type supports every operation. Requirements should be stated and checked.     Arrange the blocks to create a class-template object.   template <typename T>  class Box {  T value;  };  Box<int> integer_box{42};  class Box<int> {     "
+},
+{
+  "id": "chapter15_class_templates-2",
+  "level": "2",
+  "url": "chapter15_class_templates.html#chapter15_class_templates-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A class template describes a family of related classes. The template parameter can determine the type of a data member, constructor parameter, or member-function return value. Each specialization is a distinct class type. "
+},
+{
+  "id": "chapter15_subsection_box_class_template",
+  "level": "2",
+  "url": "chapter15_class_templates.html#chapter15_subsection_box_class_template",
+  "type": "Subsection",
+  "number": "15.5.1",
+  "title": "A simple class template",
+  "body": " A simple class template   A box that stores one value of any supported type   #include <iostream> #include <string> template <typename T> class Box { private: T value; public: Box(const T& starting_value) : value{starting_value} { } const T& get_value() const { return value; } }; int main() { Box<int> integer_box{42}; Box<std::string> string_box{\"ready\"}; std::cout << integer_box.get_value() << '\\n'; std::cout << string_box.get_value() << '\\n'; return 0; }     Box<int> and Box<std::string> are different class types generated from the same class-template pattern. The member function must work with the operations supported by the chosen type.  "
+},
+{
+  "id": "chapter15_subsection_multiple_class_parameters",
+  "level": "2",
+  "url": "chapter15_class_templates.html#chapter15_subsection_multiple_class_parameters",
+  "type": "Subsection",
+  "number": "15.5.2",
+  "title": "Multiple class-template parameters",
+  "body": " Multiple class-template parameters   A pair that stores two potentially different types   #include <iostream> #include <string> template <typename First, typename Second> class Pair { private: First first; Second second; public: Pair(const First& starting_first, const Second& starting_second) : first{starting_first}, second{starting_second} { } const First& get_first() const { return first; } const Second& get_second() const { return second; } }; int main() { Pair<std::string, int> student{\"Maya\", 20}; std::cout << student.get_first() << '\\n'; std::cout << student.get_second() << '\\n'; return 0; }    "
+},
+{
+  "id": "chapter15_subsection_class_template_interface",
+  "level": "2",
+  "url": "chapter15_class_templates.html#chapter15_subsection_class_template_interface",
+  "type": "Subsection",
+  "number": "15.5.3",
+  "title": "Designing the public interface",
+  "body": " Designing the public interface  A class template should still protect its data and present a clear public interface. The template parameter does not remove the need for invariants, const-correctness, constructors, or meaningful member functions. Generic classes should communicate what operations their stored types must support.  "
+},
+{
+  "id": "exercises_chapter15_class_templates",
+  "level": "2",
+  "url": "chapter15_class_templates.html#exercises_chapter15_class_templates",
+  "type": "Exercises",
+  "number": "15.5.4",
+  "title": "Exercises",
+  "body": " Exercises   What is Box<int> ?   A runtime conversion of every value to an integer The notation names a class-template specialization.  A class generated from Box with int as its type argument The template parameter becomes int .  A pointer to the class template Angle brackets supply template arguments.  A function overload This is a class-template specialization.  A runtime container that can change its element type The type argument selects a class at compile time.     Select all true statements about class templates.   A class template can have multiple type parameters. Pair<First, Second> has two.  Each specialization is a distinct class type. Box<int> and Box<double> are different types.  Member functions can use the template parameters. They determine members, parameters, and return values.  A class template is always instantiated for every C++ type. Instantiation occurs when a specialization is needed.  All specializations must have identical data members. A specialization can use its template arguments in its design.     What is the relationship between Box<int> and Box<std::string> ?   They are two variables of exactly the same concrete type. Different template arguments produce different specializations.  They are distinct class-template specializations generated from one pattern. The template parameter changes the resulting class type.  One is a function and the other is a class. Both are class-template specializations.  They must store values in the same representation. The stored type can change the representation.  They are automatically related by inheritance. Template specializations are not automatically base and derived classes.     Select all good design practices for a class template.   Protect representation with private data when appropriate. Generic types still need encapsulation.  Document operations required of the template argument. Users need to know what the stored type must support.  Provide a clear public interface. A template does not remove the need for good class design.  Expose every member publicly to simplify every specialization. Public data can weaken invariants.  Assume every possible type supports every operation. Requirements should be stated and checked.     Arrange the blocks to create a class-template object.   template <typename T>  class Box {  T value;  };  Box<int> integer_box{42};  class Box<int> {    "
+},
+{
+  "id": "chapter15_non_type_template_parameters",
+  "level": "1",
+  "url": "chapter15_non_type_template_parameters.html",
+  "type": "Section",
+  "number": "15.6",
+  "title": "Non-Type Template Parameters",
+  "body": " Non-Type Template Parameters  A template parameter can represent a compile-time value instead of a type. Such a parameter is called a non-type template parameter . The second parameter of std::array<T, N> is a familiar example: N is the array's size.   A fixed-size buffer template   A class template with a type and a compile-time size   #include <array> #include <iostream> template <typename T, std::size_t Size> class FixedBuffer { private: std::array<T, Size> values{}; public: std::size_t size() const { return Size; } T& at(std::size_t index) { return values.at(index); } }; int main() { FixedBuffer<int, 3> scores; scores.at(0) = 88; scores.at(1) = 94; std::cout << scores.size() << '\\n'; std::cout << scores.at(1) << '\\n'; return 0; }     int supplies the type parameter and 3 supplies the compile-time size parameter. The size is part of the generated class type, so FixedBuffer<int, 3> and FixedBuffer<int, 5> are different types.    Compile-time values and run-time values   Two kinds of template parameters       Parameter  Example  Determines...   Type parameter typename T The type of an object or operation.  Non-type parameter std::size_t Size A compile-time value such as an array size.  Ordinary function parameter std::size_t index A value supplied while the program runs.      Connection to std::array  The syntax std::array<double, 5> combines both ideas. The first argument identifies the element type, and the second gives the fixed size at compile time. This allows the array object to store its size as part of its type while still providing a standard container interface.    Exercises   What is 3 in FixedBuffer<int, 3> ?   A run-time index The value appears as a template argument.  A non-type template argument representing a compile-time size It determines the fixed buffer specialization.  A variable initialized inside main() The value is supplied before the object is created.  A function return value The value is a template argument.  A value that must be entered by the user at runtime Non-type template arguments must be known during compilation.     Select all true statements about non-type template parameters.   They represent compile-time values. Array sizes are a common example.  They can make different specializations distinct types. Different sizes produce different std::array types.  std::array<T, N> uses a type and a non-type parameter. T is a type and N is a value.  They are always values read from std::cin . Template arguments must be known during compilation.  They can be changed without changing the resulting type. Different compile-time values can produce different specializations.     Why must the size in FixedBuffer<int, 4> be known during compilation?   Because the buffer can never store integers The type argument can be int .  The size is a non-type template argument used to form a specialization. The compiler uses the value to determine the fixed-size type.  Because all arrays are stored in files Storage location is not the reason for the compile-time requirement.  Because std::array reads its size from std::cin . Template arguments are not runtime input.  Because the value is always equal to the number of objects in main() . The value is supplied as a template argument.     Select all consequences of changing the non-type argument in std::array<int, N> .   The resulting type can be different. std::array<int, 4> and std::array<int, 5> are distinct types.  The fixed capacity changes. The non-type argument represents the number of elements.  The compiler can use the value when laying out the object. Compile-time values can determine fixed storage.  The value can be changed by assigning to the array at runtime. The number of elements is part of the type.  The type becomes automatically resizable. Fixed-size arrays do not grow automatically.     Arrange the blocks to declare a fixed-size array with a compile-time size.   std::array<double, 5> temperatures{};  temperatures[0] = 21.5;  std::cout << temperatures.size() << '\\n';  std::array<double, user_size> temperatures{};     "
+},
+{
+  "id": "chapter15_non_type_template_parameters-2",
+  "level": "2",
+  "url": "chapter15_non_type_template_parameters.html#chapter15_non_type_template_parameters-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A template parameter can represent a compile-time value instead of a type. Such a parameter is called a non-type template parameter . The second parameter of std::array<T, N> is a familiar example: N is the array's size. "
+},
+{
+  "id": "chapter15_subsection_fixed_buffer",
+  "level": "2",
+  "url": "chapter15_non_type_template_parameters.html#chapter15_subsection_fixed_buffer",
+  "type": "Subsection",
+  "number": "15.6.1",
+  "title": "A fixed-size buffer template",
+  "body": " A fixed-size buffer template   A class template with a type and a compile-time size   #include <array> #include <iostream> template <typename T, std::size_t Size> class FixedBuffer { private: std::array<T, Size> values{}; public: std::size_t size() const { return Size; } T& at(std::size_t index) { return values.at(index); } }; int main() { FixedBuffer<int, 3> scores; scores.at(0) = 88; scores.at(1) = 94; std::cout << scores.size() << '\\n'; std::cout << scores.at(1) << '\\n'; return 0; }     int supplies the type parameter and 3 supplies the compile-time size parameter. The size is part of the generated class type, so FixedBuffer<int, 3> and FixedBuffer<int, 5> are different types.  "
+},
+{
+  "id": "chapter15_subsection_compile_time_values",
+  "level": "2",
+  "url": "chapter15_non_type_template_parameters.html#chapter15_subsection_compile_time_values",
+  "type": "Subsection",
+  "number": "15.6.2",
+  "title": "Compile-time values and run-time values",
+  "body": " Compile-time values and run-time values   Two kinds of template parameters       Parameter  Example  Determines...   Type parameter typename T The type of an object or operation.  Non-type parameter std::size_t Size A compile-time value such as an array size.  Ordinary function parameter std::size_t index A value supplied while the program runs.    "
+},
+{
+  "id": "chapter15_subsection_array_connection",
+  "level": "2",
+  "url": "chapter15_non_type_template_parameters.html#chapter15_subsection_array_connection",
+  "type": "Subsection",
+  "number": "15.6.3",
+  "title": "Connection to <code class=\"code-inline tex2jax_ignore\">std::array<\/code>",
+  "body": " Connection to std::array  The syntax std::array<double, 5> combines both ideas. The first argument identifies the element type, and the second gives the fixed size at compile time. This allows the array object to store its size as part of its type while still providing a standard container interface.  "
+},
+{
+  "id": "exercises_chapter15_non_type_parameters",
+  "level": "2",
+  "url": "chapter15_non_type_template_parameters.html#exercises_chapter15_non_type_parameters",
+  "type": "Exercises",
+  "number": "15.6.4",
+  "title": "Exercises",
+  "body": " Exercises   What is 3 in FixedBuffer<int, 3> ?   A run-time index The value appears as a template argument.  A non-type template argument representing a compile-time size It determines the fixed buffer specialization.  A variable initialized inside main() The value is supplied before the object is created.  A function return value The value is a template argument.  A value that must be entered by the user at runtime Non-type template arguments must be known during compilation.     Select all true statements about non-type template parameters.   They represent compile-time values. Array sizes are a common example.  They can make different specializations distinct types. Different sizes produce different std::array types.  std::array<T, N> uses a type and a non-type parameter. T is a type and N is a value.  They are always values read from std::cin . Template arguments must be known during compilation.  They can be changed without changing the resulting type. Different compile-time values can produce different specializations.     Why must the size in FixedBuffer<int, 4> be known during compilation?   Because the buffer can never store integers The type argument can be int .  The size is a non-type template argument used to form a specialization. The compiler uses the value to determine the fixed-size type.  Because all arrays are stored in files Storage location is not the reason for the compile-time requirement.  Because std::array reads its size from std::cin . Template arguments are not runtime input.  Because the value is always equal to the number of objects in main() . The value is supplied as a template argument.     Select all consequences of changing the non-type argument in std::array<int, N> .   The resulting type can be different. std::array<int, 4> and std::array<int, 5> are distinct types.  The fixed capacity changes. The non-type argument represents the number of elements.  The compiler can use the value when laying out the object. Compile-time values can determine fixed storage.  The value can be changed by assigning to the array at runtime. The number of elements is part of the type.  The type becomes automatically resizable. Fixed-size arrays do not grow automatically.     Arrange the blocks to declare a fixed-size array with a compile-time size.   std::array<double, 5> temperatures{};  temperatures[0] = 21.5;  std::cout << temperatures.size() << '\\n';  std::array<double, user_size> temperatures{};    "
+},
+{
+  "id": "chapter15_templates_and_header_files",
+  "level": "1",
+  "url": "chapter15_templates_and_header_files.html",
+  "type": "Section",
+  "number": "15.7",
+  "title": "Templates and Header Files",
+  "body": " Templates and Header Files  Ordinary functions can be declared in a header file and defined in one implementation file. Function and class template definitions usually need to be visible wherever the compiler instantiates them. For that reason, template declarations and definitions are commonly placed together in a header file.   A template header pattern   A template definition that could be placed in a header   #include <iostream> \/\/ In a real project, this template definition could be \/\/ placed in a header file such as math_tools.hpp. template <typename T> T calculate_square(T value) { return value * value; } int main() { std::cout << calculate_square(6) << '\\n'; std::cout << calculate_square(2.5) << '\\n'; return 0; }    If the compiler sees a call such as calculate_square<double>(2.5) in another source file, it needs to see the template definition in order to instantiate the function. A header file makes that definition available through an #include directive.    Header guards still matter  A template header can be included by several source files. Header guards prevent the same header contents from being processed twice in one translation unit.   A traditional header guard   #ifndef MATH_TOOLS_HPP #define MATH_TOOLS_HPP template <typename T> T calculate_square(T value) { return value * value; } #endif      Why templates are different from ordinary functions  A compiler can compile an ordinary function from its declaration and link it with one definition elsewhere. A template is a recipe from which a type-specific function or class must be generated. The definition of that recipe generally must be available at the point of instantiation.  Advanced C++ programs can use explicit instantiation to separate some template definitions, but ordinary introductory code should keep a template definition in its header or source file included by the user of the template.    Exercises   Why is a template definition usually placed in a header file?   Header files run before the operating system. The issue concerns compiler instantiation.  The compiler needs to see the definition when it generates a specialization. The definition is a recipe for type-specific code.  Templates cannot be compiled. Templates are compiled after instantiation.  Header files automatically allocate heap memory. Headers provide declarations and definitions to source files.  Header guards instantiate every template immediately. Header guards prevent repeated inclusion; they do not control instantiation.     Select all true statements about template headers.   A header can contain a template definition. This makes the definition visible to instantiating source files.  Header guards prevent repeated inclusion in one translation unit. Guards protect the contents from duplicate processing.  A template can be instantiated in more than one source file. The same visible template pattern can generate specializations.  Templates must always be defined in one hidden binary file. The definition generally needs to be visible.  Header guards replace the need for a template definition. Guards prevent duplicate inclusion but do not provide the template body.     Why are template definitions commonly placed in header files?   Header files are executed before source files. Headers are processed by the compiler as part of a translation unit.  Source files that instantiate the template need to see its definition. The compiler needs the pattern to generate a specialization.  Header files automatically create one shared runtime object. Headers provide declarations and definitions, not automatic shared objects.  Templates cannot be defined in source files. They can be explicitly instantiated or used in the same source file.  Header guards perform template deduction. Guards prevent repeated inclusion; they do not deduce types.     Select all accurate statements about template header organization.   A header guard can prevent duplicate inclusion in one translation unit. Guards protect against repeated textual inclusion.  A template definition generally needs to be visible where it is instantiated. The compiler uses the definition to generate code.  A template declaration and definition can be organized together in a header. This is a common organization for templates.  A header guard makes a template a runtime polymorphic object. Header guards and runtime polymorphism solve different problems.  Putting a definition in a header removes all linker rules. Header organization does not remove all definition and linkage rules.     Arrange the blocks for a guarded template header.   #ifndef MATH_TOOLS_HPP  #define MATH_TOOLS_HPP  template <typename T>  T calculate_square(T value) { return value * value; }  #endif  #include MATH_TOOLS_HPP     "
+},
+{
+  "id": "chapter15_templates_and_header_files-2",
+  "level": "2",
+  "url": "chapter15_templates_and_header_files.html#chapter15_templates_and_header_files-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Ordinary functions can be declared in a header file and defined in one implementation file. Function and class template definitions usually need to be visible wherever the compiler instantiates them. For that reason, template declarations and definitions are commonly placed together in a header file. "
+},
+{
+  "id": "chapter15_subsection_template_header_pattern",
+  "level": "2",
+  "url": "chapter15_templates_and_header_files.html#chapter15_subsection_template_header_pattern",
+  "type": "Subsection",
+  "number": "15.7.1",
+  "title": "A template header pattern",
+  "body": " A template header pattern   A template definition that could be placed in a header   #include <iostream> \/\/ In a real project, this template definition could be \/\/ placed in a header file such as math_tools.hpp. template <typename T> T calculate_square(T value) { return value * value; } int main() { std::cout << calculate_square(6) << '\\n'; std::cout << calculate_square(2.5) << '\\n'; return 0; }    If the compiler sees a call such as calculate_square<double>(2.5) in another source file, it needs to see the template definition in order to instantiate the function. A header file makes that definition available through an #include directive.  "
+},
+{
+  "id": "chapter15_subsection_header_guards_templates",
+  "level": "2",
+  "url": "chapter15_templates_and_header_files.html#chapter15_subsection_header_guards_templates",
+  "type": "Subsection",
+  "number": "15.7.2",
+  "title": "Header guards still matter",
+  "body": " Header guards still matter  A template header can be included by several source files. Header guards prevent the same header contents from being processed twice in one translation unit.   A traditional header guard   #ifndef MATH_TOOLS_HPP #define MATH_TOOLS_HPP template <typename T> T calculate_square(T value) { return value * value; } #endif    "
+},
+{
+  "id": "chapter15_subsection_template_cpp_files",
+  "level": "2",
+  "url": "chapter15_templates_and_header_files.html#chapter15_subsection_template_cpp_files",
+  "type": "Subsection",
+  "number": "15.7.3",
+  "title": "Why templates are different from ordinary functions",
+  "body": " Why templates are different from ordinary functions  A compiler can compile an ordinary function from its declaration and link it with one definition elsewhere. A template is a recipe from which a type-specific function or class must be generated. The definition of that recipe generally must be available at the point of instantiation.  Advanced C++ programs can use explicit instantiation to separate some template definitions, but ordinary introductory code should keep a template definition in its header or source file included by the user of the template.  "
+},
+{
+  "id": "exercises_chapter15_template_headers",
+  "level": "2",
+  "url": "chapter15_templates_and_header_files.html#exercises_chapter15_template_headers",
+  "type": "Exercises",
+  "number": "15.7.4",
+  "title": "Exercises",
+  "body": " Exercises   Why is a template definition usually placed in a header file?   Header files run before the operating system. The issue concerns compiler instantiation.  The compiler needs to see the definition when it generates a specialization. The definition is a recipe for type-specific code.  Templates cannot be compiled. Templates are compiled after instantiation.  Header files automatically allocate heap memory. Headers provide declarations and definitions to source files.  Header guards instantiate every template immediately. Header guards prevent repeated inclusion; they do not control instantiation.     Select all true statements about template headers.   A header can contain a template definition. This makes the definition visible to instantiating source files.  Header guards prevent repeated inclusion in one translation unit. Guards protect the contents from duplicate processing.  A template can be instantiated in more than one source file. The same visible template pattern can generate specializations.  Templates must always be defined in one hidden binary file. The definition generally needs to be visible.  Header guards replace the need for a template definition. Guards prevent duplicate inclusion but do not provide the template body.     Why are template definitions commonly placed in header files?   Header files are executed before source files. Headers are processed by the compiler as part of a translation unit.  Source files that instantiate the template need to see its definition. The compiler needs the pattern to generate a specialization.  Header files automatically create one shared runtime object. Headers provide declarations and definitions, not automatic shared objects.  Templates cannot be defined in source files. They can be explicitly instantiated or used in the same source file.  Header guards perform template deduction. Guards prevent repeated inclusion; they do not deduce types.     Select all accurate statements about template header organization.   A header guard can prevent duplicate inclusion in one translation unit. Guards protect against repeated textual inclusion.  A template definition generally needs to be visible where it is instantiated. The compiler uses the definition to generate code.  A template declaration and definition can be organized together in a header. This is a common organization for templates.  A header guard makes a template a runtime polymorphic object. Header guards and runtime polymorphism solve different problems.  Putting a definition in a header removes all linker rules. Header organization does not remove all definition and linkage rules.     Arrange the blocks for a guarded template header.   #ifndef MATH_TOOLS_HPP  #define MATH_TOOLS_HPP  template <typename T>  T calculate_square(T value) { return value * value; }  #endif  #include MATH_TOOLS_HPP    "
+},
+{
+  "id": "chapter15_specialization_and_compile_time_checks",
+  "level": "1",
+  "url": "chapter15_specialization_and_compile_time_checks.html",
+  "type": "Section",
+  "number": "15.8",
+  "title": "Specialization and Compile-Time Checks",
+  "body": " Specialization and Compile-Time Checks  A primary template describes the general case. Sometimes a particular type needs different behavior. A template specialization provides a selected implementation for that type. C++17 also provides static_assert , which lets a template reject an unsuitable type during compilation with a programmer-chosen message.   Full specialization   A specialized template for one type   #include <iostream> #include <string> template <typename T> void print_value(const T& value) { std::cout << \"Value: \" << value << '\\n'; } template <> void print_value<std::string>(const std::string& value) { std::cout << \"Text: \" << value << '\\n'; } int main() { print_value(42); print_value(std::string{\"ready\"}); return 0; }    The primary template handles general types. The specialized definition is selected when the template argument is exactly std::string . Specialization should be used carefully; a good primary template is usually preferable to many special cases.  The syntax template <> explicitly marks this definition as a full specialization . The empty angle brackets mean that the definition introduces no new template parameters: it supplies the complete implementation for one particular argument. In this example, print_value<std::string> identifies the specialization being defined.    Checking requirements with static_assert   A compile-time requirement for a template type   #include <iostream> #include <type_traits> template <typename T> T double_value(T value) { static_assert( std::is_arithmetic_v<T>, \"double_value requires an arithmetic type\" ); return value + value; } int main() { std::cout << double_value(6) << '\\n'; std::cout << double_value(2.5) << '\\n'; return 0; }    The condition in static_assert is checked during compilation. If a programmer tries to instantiate the function with a type that is not arithmetic, the compiler reports the supplied message rather than producing a less direct error inside the function body.    Specialization is not ordinary overloading  A function overload is another function that participates in overload resolution. A full template specialization supplies a different body for one already-declared template specialization. Students should first prefer a clear primary template or an ordinary overload and use specialization only when a type genuinely requires different generic behavior.    Exercises   What does a full template specialization provide?   A new run-time type parameter Specialization selects a compile-time implementation.  A selected implementation for a particular template argument The primary template handles the general case.  A way to remove all type checking Specialization remains compile-time checked.  A replacement for every overload Overloading and specialization are different mechanisms.  A runtime branch selected by user input Specialization is selected during compilation.     Select all true statements about static_assert .   It checks a condition during compilation. It is not a run-time test.  It can provide a clearer message for an invalid template use. The programmer supplies a diagnostic message.  It can be used to document a template requirement. The assertion makes the requirement visible in code.  It repairs an invalid object while the program runs. It prevents successful compilation instead.  It changes a failed assertion into a runtime warning. static_assert can stop compilation when its condition is false.     What is the purpose of static_assert ?   To test a condition only after the program starts static_assert is evaluated during compilation.  To require a compile-time condition and produce a diagnostic if it is false It documents and checks a compile-time requirement.  To allocate a static object on the heap Assertion and storage allocation are different concepts.  To select a random specialization Specialization selection is deterministic.  To replace every runtime exception static_assert does not handle runtime failures.     Select all reasons a programmer might use a specialization.   A particular type needs a different implementation. A specialization can replace the primary template for a selected type.  A special case should have a clearer behavior. Specialization can express type-specific behavior.  A compile-time requirement should be checked explicitly. static_assert can state that requirement.  The programmer wants to choose a type from user input. Template selection occurs during compilation.  The programmer wants to avoid all type checking. Specialization remains type checked.     Arrange the blocks for a compile-time arithmetic-type check.   static_assert(  std::is_arithmetic_v<T>,  \"T must be arithmetic\"  );  assert_at_runtime(std::is_arithmetic_v<T>);     "
+},
+{
+  "id": "chapter15_specialization_and_compile_time_checks-2",
+  "level": "2",
+  "url": "chapter15_specialization_and_compile_time_checks.html#chapter15_specialization_and_compile_time_checks-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A primary template describes the general case. Sometimes a particular type needs different behavior. A template specialization provides a selected implementation for that type. C++17 also provides static_assert , which lets a template reject an unsuitable type during compilation with a programmer-chosen message. "
+},
+{
+  "id": "chapter15_subsection_full_specialization",
+  "level": "2",
+  "url": "chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_full_specialization",
+  "type": "Subsection",
+  "number": "15.8.1",
+  "title": "Full specialization",
+  "body": " Full specialization   A specialized template for one type   #include <iostream> #include <string> template <typename T> void print_value(const T& value) { std::cout << \"Value: \" << value << '\\n'; } template <> void print_value<std::string>(const std::string& value) { std::cout << \"Text: \" << value << '\\n'; } int main() { print_value(42); print_value(std::string{\"ready\"}); return 0; }    The primary template handles general types. The specialized definition is selected when the template argument is exactly std::string . Specialization should be used carefully; a good primary template is usually preferable to many special cases.  The syntax template <> explicitly marks this definition as a full specialization . The empty angle brackets mean that the definition introduces no new template parameters: it supplies the complete implementation for one particular argument. In this example, print_value<std::string> identifies the specialization being defined.  "
+},
+{
+  "id": "chapter15_subsection_static_assert",
+  "level": "2",
+  "url": "chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_static_assert",
+  "type": "Subsection",
+  "number": "15.8.2",
+  "title": "Checking requirements with <code class=\"code-inline tex2jax_ignore\">static_assert<\/code>",
+  "body": " Checking requirements with static_assert   A compile-time requirement for a template type   #include <iostream> #include <type_traits> template <typename T> T double_value(T value) { static_assert( std::is_arithmetic_v<T>, \"double_value requires an arithmetic type\" ); return value + value; } int main() { std::cout << double_value(6) << '\\n'; std::cout << double_value(2.5) << '\\n'; return 0; }    The condition in static_assert is checked during compilation. If a programmer tries to instantiate the function with a type that is not arithmetic, the compiler reports the supplied message rather than producing a less direct error inside the function body.  "
+},
+{
+  "id": "chapter15_subsection_specialization_guidance",
+  "level": "2",
+  "url": "chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_specialization_guidance",
+  "type": "Subsection",
+  "number": "15.8.3",
+  "title": "Specialization is not ordinary overloading",
+  "body": " Specialization is not ordinary overloading  A function overload is another function that participates in overload resolution. A full template specialization supplies a different body for one already-declared template specialization. Students should first prefer a clear primary template or an ordinary overload and use specialization only when a type genuinely requires different generic behavior.  "
+},
+{
+  "id": "exercises_chapter15_specialization",
+  "level": "2",
+  "url": "chapter15_specialization_and_compile_time_checks.html#exercises_chapter15_specialization",
+  "type": "Exercises",
+  "number": "15.8.4",
+  "title": "Exercises",
+  "body": " Exercises   What does a full template specialization provide?   A new run-time type parameter Specialization selects a compile-time implementation.  A selected implementation for a particular template argument The primary template handles the general case.  A way to remove all type checking Specialization remains compile-time checked.  A replacement for every overload Overloading and specialization are different mechanisms.  A runtime branch selected by user input Specialization is selected during compilation.     Select all true statements about static_assert .   It checks a condition during compilation. It is not a run-time test.  It can provide a clearer message for an invalid template use. The programmer supplies a diagnostic message.  It can be used to document a template requirement. The assertion makes the requirement visible in code.  It repairs an invalid object while the program runs. It prevents successful compilation instead.  It changes a failed assertion into a runtime warning. static_assert can stop compilation when its condition is false.     What is the purpose of static_assert ?   To test a condition only after the program starts static_assert is evaluated during compilation.  To require a compile-time condition and produce a diagnostic if it is false It documents and checks a compile-time requirement.  To allocate a static object on the heap Assertion and storage allocation are different concepts.  To select a random specialization Specialization selection is deterministic.  To replace every runtime exception static_assert does not handle runtime failures.     Select all reasons a programmer might use a specialization.   A particular type needs a different implementation. A specialization can replace the primary template for a selected type.  A special case should have a clearer behavior. Specialization can express type-specific behavior.  A compile-time requirement should be checked explicitly. static_assert can state that requirement.  The programmer wants to choose a type from user input. Template selection occurs during compilation.  The programmer wants to avoid all type checking. Specialization remains type checked.     Arrange the blocks for a compile-time arithmetic-type check.   static_assert(  std::is_arithmetic_v<T>,  \"T must be arithmetic\"  );  assert_at_runtime(std::is_arithmetic_v<T>);    "
+},
+{
+  "id": "chapter15_template_based_abstract_data_types",
+  "level": "1",
+  "url": "chapter15_template_based_abstract_data_types.html",
+  "type": "Section",
+  "number": "15.9",
+  "title": "Template-Based Abstract Data Types",
+  "body": " Template-Based Abstract Data Types  An abstract data type, or ADT, describes what operations a data structure supports without exposing how those operations are implemented. A class template can turn one ADT design into a family of ADTs for different element types.   A generic stack   A stack ADT implemented as a class template   #include <iostream> #include <string> #include <utility> #include <vector> template <typename T> class Stack { private: std::vector<T> values; public: void push(const T& value) { values.push_back(value); } T pop() { T value{std::move(values.back())}; values.pop_back(); return value; } bool empty() const { return values.empty(); } }; int main() { Stack<int> numbers; numbers.push(10); numbers.push(20); std::cout << numbers.pop() << '\\n'; Stack<std::string> words; words.push(\"first\"); std::cout << words.pop() << '\\n'; return 0; }    The stack interface is the same for int and std::string . The implementation uses a vector internally, but users interact with the ADT through push() , pop() , and empty() rather than directly modifying values .    Protecting the ADT invariant  A stack's invariant is that removal occurs from the same end where the most recent item was added. The template parameter does not change the invariant. A generic ADT must preserve its rules for every supported type.  A production stack should also define what happens when pop() is called while the stack is empty. That policy might throw an exception, return an optional result, or require the caller to check empty() first. The interface should document the chosen policy.    Designing a useful generic ADT   Questions for a template-based ADT      Question  Design concern   What types are supported? Identify the operations required from the template parameter.  What operations are public? Expose the ADT interface rather than its representation.  What invariant must hold? Keep the data structure valid after every operation.  What happens on invalid use? Document preconditions and the failure policy.      Exercises   What does the template parameter determine in Stack<T> ?   The number of source files in the program The template parameter concerns the stored element type.  The type of values stored by the stack Stack<int> and Stack<std::string> store different types.  The stack's memory address Addresses are not template arguments here.  The number of stack operations allowed The template parameter is a type.  The number of values that must be stored The parameter in Stack<T> represents the element type.     Select all characteristics of an abstract data type.   It specifies a public set of operations. The ADT describes what users can do.  It hides its representation from users. Encapsulation protects the implementation.  It maintains invariants. Valid operations preserve the ADT's rules.  It must expose every data member publicly. Exposing representation weakens abstraction.  It is defined only by its private data representation. An ADT is defined primarily by its public behavior and guarantees.     What does the public interface of an abstract data type describe?   Every private data member and its memory address An ADT hides representation details.  The operations and guarantees available to users The interface describes what users can do.  Only the template arguments Template arguments are only one part of a generic type.  The exact compiler instructions generated Implementation details are hidden by abstraction.  The number of source files in the project File organization is separate from the ADT interface.     Select all characteristics of a well-designed template-based ADT.   Its public operations are clearly defined. Users need a predictable interface.  Its representation is protected from unnecessary direct access. Encapsulation supports abstraction.  Its operations preserve stated invariants. Valid operations should keep the object valid.  Its users must know every private implementation detail. Abstraction hides unnecessary details.  Its template parameter removes the need for invariants. Generic types still need valid-state rules.     Arrange the blocks for the core of a stack's push() operation.   void push(const T& value) {  values.push_back(value);  }  values.pop_back(value);     "
+},
+{
+  "id": "chapter15_template_based_abstract_data_types-2",
+  "level": "2",
+  "url": "chapter15_template_based_abstract_data_types.html#chapter15_template_based_abstract_data_types-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An abstract data type, or ADT, describes what operations a data structure supports without exposing how those operations are implemented. A class template can turn one ADT design into a family of ADTs for different element types. "
+},
+{
+  "id": "chapter15_subsection_stack_template",
+  "level": "2",
+  "url": "chapter15_template_based_abstract_data_types.html#chapter15_subsection_stack_template",
+  "type": "Subsection",
+  "number": "15.9.1",
+  "title": "A generic stack",
+  "body": " A generic stack   A stack ADT implemented as a class template   #include <iostream> #include <string> #include <utility> #include <vector> template <typename T> class Stack { private: std::vector<T> values; public: void push(const T& value) { values.push_back(value); } T pop() { T value{std::move(values.back())}; values.pop_back(); return value; } bool empty() const { return values.empty(); } }; int main() { Stack<int> numbers; numbers.push(10); numbers.push(20); std::cout << numbers.pop() << '\\n'; Stack<std::string> words; words.push(\"first\"); std::cout << words.pop() << '\\n'; return 0; }    The stack interface is the same for int and std::string . The implementation uses a vector internally, but users interact with the ADT through push() , pop() , and empty() rather than directly modifying values .  "
+},
+{
+  "id": "chapter15_subsection_adt_invariants",
+  "level": "2",
+  "url": "chapter15_template_based_abstract_data_types.html#chapter15_subsection_adt_invariants",
+  "type": "Subsection",
+  "number": "15.9.2",
+  "title": "Protecting the ADT invariant",
+  "body": " Protecting the ADT invariant  A stack's invariant is that removal occurs from the same end where the most recent item was added. The template parameter does not change the invariant. A generic ADT must preserve its rules for every supported type.  A production stack should also define what happens when pop() is called while the stack is empty. That policy might throw an exception, return an optional result, or require the caller to check empty() first. The interface should document the chosen policy.  "
+},
+{
+  "id": "chapter15_subsection_generic_adt_design",
+  "level": "2",
+  "url": "chapter15_template_based_abstract_data_types.html#chapter15_subsection_generic_adt_design",
+  "type": "Subsection",
+  "number": "15.9.3",
+  "title": "Designing a useful generic ADT",
+  "body": " Designing a useful generic ADT   Questions for a template-based ADT      Question  Design concern   What types are supported? Identify the operations required from the template parameter.  What operations are public? Expose the ADT interface rather than its representation.  What invariant must hold? Keep the data structure valid after every operation.  What happens on invalid use? Document preconditions and the failure policy.    "
+},
+{
+  "id": "exercises_chapter15_template_adts",
+  "level": "2",
+  "url": "chapter15_template_based_abstract_data_types.html#exercises_chapter15_template_adts",
+  "type": "Exercises",
+  "number": "15.9.4",
+  "title": "Exercises",
+  "body": " Exercises   What does the template parameter determine in Stack<T> ?   The number of source files in the program The template parameter concerns the stored element type.  The type of values stored by the stack Stack<int> and Stack<std::string> store different types.  The stack's memory address Addresses are not template arguments here.  The number of stack operations allowed The template parameter is a type.  The number of values that must be stored The parameter in Stack<T> represents the element type.     Select all characteristics of an abstract data type.   It specifies a public set of operations. The ADT describes what users can do.  It hides its representation from users. Encapsulation protects the implementation.  It maintains invariants. Valid operations preserve the ADT's rules.  It must expose every data member publicly. Exposing representation weakens abstraction.  It is defined only by its private data representation. An ADT is defined primarily by its public behavior and guarantees.     What does the public interface of an abstract data type describe?   Every private data member and its memory address An ADT hides representation details.  The operations and guarantees available to users The interface describes what users can do.  Only the template arguments Template arguments are only one part of a generic type.  The exact compiler instructions generated Implementation details are hidden by abstraction.  The number of source files in the project File organization is separate from the ADT interface.     Select all characteristics of a well-designed template-based ADT.   Its public operations are clearly defined. Users need a predictable interface.  Its representation is protected from unnecessary direct access. Encapsulation supports abstraction.  Its operations preserve stated invariants. Valid operations should keep the object valid.  Its users must know every private implementation detail. Abstraction hides unnecessary details.  Its template parameter removes the need for invariants. Generic types still need valid-state rules.     Arrange the blocks for the core of a stack's push() operation.   void push(const T& value) {  values.push_back(value);  }  values.pop_back(value);    "
+},
+{
+  "id": "chapter15_standard_library_templates_and_algorithms",
+  "level": "1",
+  "url": "chapter15_standard_library_templates_and_algorithms.html",
+  "type": "Section",
+  "number": "15.10",
+  "title": "Standard Library Templates and Generic Algorithms",
+  "body": " Standard Library Templates and Generic Algorithms  The C++ standard library is built around templates. Containers such as std::vector<T> and std::array<T, N> work with many element types, while algorithms such as std::sort() operate on ranges supplied by iterators. Generic programming becomes most useful when a program combines these reusable components.   A generic algorithm for a vector   Sorting and displaying values of a generic type   #include <algorithm> #include <iostream> #include <vector> template <typename T> void print_sorted_values(std::vector<T> values) { std::sort(values.begin(), values.end()); for (const T& value : values) { std::cout << value << ' '; } std::cout << '\\n'; } int main() { print_sorted_values(std::vector<int>{8, 3, 5, 1}); print_sorted_values(std::vector<double>{2.5, 1.2, 3.7}); return 0; }    The algorithm requires the element type to support the operations used by std::sort() and the output statement. The function takes the vector by value so that sorting its local copy does not change the caller's vector.    A generic-programming checklist   Questions to ask before writing a template      Question  Reason   Is the algorithm genuinely the same? Use a template when the type changes but the behavior remains the same.  What operations are required? Document the expressions used by the template body.  Should the function copy its argument? Choose value, reference, or constant reference deliberately.  Would an existing standard component work? Prefer tested library containers and algorithms when they fit.  Will the definition be visible? Place reusable template definitions where instantiating code can see them.      A generic score summary   Using a generic algorithm with standard containers   #include <algorithm> #include <iostream> #include <vector> template <typename T> T calculate_total(const std::vector<T>& values) { T total{}; for (const T& value : values) { total += value; } return total; } template <typename T> T calculate_largest(const std::vector<T>& values) { return *std::max_element(values.begin(), values.end()); } int main() { std::vector<int> scores{88, 94, 79, 91}; std::cout << calculate_total(scores) << '\\n'; std::cout << calculate_largest(scores) << '\\n'; return 0; }    Both algorithms work with a vector of any type that supports the required operations. The standard library algorithm std::max_element() is itself a function template, so the example combines user-defined and library generic programming.    Exercises   What must be true for print_sorted_values() to work with a type?   The type must always be an integer. The function is intended to support more than integers.  The type must support the operations used by sorting and output. Generic code depends on the operations in its body.  The type must inherit from std::vector . The element type need not inherit from the container.  The type must be stored in a binary file. File representation is unrelated to this algorithm.  The type must be declared with a template keyword by the programmer. A type can work with a generic algorithm without being a template.     Select all examples of generic programming in this section.   A function template calculates a vector total. The same algorithm supports different element types.  std::vector<T> supports many element types. The container is a class template.  std::sort() works with many comparable element types. The standard algorithm is generic.  A separate hand-written function for every numeric type That approach duplicates rather than generalizes the algorithm.  A generic algorithm ignores the operations required by its implementation. Every instantiated algorithm still requires suitable operations.     Select all good reasons to use standard-library templates and algorithms.   They reduce repeated implementations of common operations. Generic library components provide reusable algorithms.  They communicate common operations through familiar interfaces. Standard names make code easier to recognize and maintain.  They can work with many types that meet their requirements. Generic algorithms depend on supported operations.  They remove the need to understand the algorithm's requirements. The element type must still support the required operations.  They guarantee that every operation is faster than a custom algorithm. Performance depends on the algorithm, data, and implementation.     What does std::sort() generally require of the elements it sorts?   They must all be strings. Sorting can work with many comparable types.  They must support the comparisons or ordering operations used by the algorithm. Generic algorithms depend on required operations.  They must inherit from std::sort . std::sort is a function template, not a base class.  They must be stored in a binary file. Sorting is unrelated to file representation.  They must be dynamically allocated individually. The algorithm can sort elements in ordinary containers.     Arrange the blocks to calculate a generic vector total.   template <typename T>  T calculate_total(const std::vector<T>& values) {  T total{};  for (const T& value : values) { total += value; }  return total;  }  int calculate_total(const std::vector<int>& values) {     "
+},
+{
+  "id": "chapter15_standard_library_templates_and_algorithms-2",
+  "level": "2",
+  "url": "chapter15_standard_library_templates_and_algorithms.html#chapter15_standard_library_templates_and_algorithms-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The C++ standard library is built around templates. Containers such as std::vector<T> and std::array<T, N> work with many element types, while algorithms such as std::sort() operate on ranges supplied by iterators. Generic programming becomes most useful when a program combines these reusable components. "
+},
+{
+  "id": "chapter15_subsection_generic_algorithm",
+  "level": "2",
+  "url": "chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_generic_algorithm",
+  "type": "Subsection",
+  "number": "15.10.1",
+  "title": "A generic algorithm for a vector",
+  "body": " A generic algorithm for a vector   Sorting and displaying values of a generic type   #include <algorithm> #include <iostream> #include <vector> template <typename T> void print_sorted_values(std::vector<T> values) { std::sort(values.begin(), values.end()); for (const T& value : values) { std::cout << value << ' '; } std::cout << '\\n'; } int main() { print_sorted_values(std::vector<int>{8, 3, 5, 1}); print_sorted_values(std::vector<double>{2.5, 1.2, 3.7}); return 0; }    The algorithm requires the element type to support the operations used by std::sort() and the output statement. The function takes the vector by value so that sorting its local copy does not change the caller's vector.  "
+},
+{
+  "id": "chapter15_subsection_generic_programming_checklist",
+  "level": "2",
+  "url": "chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_generic_programming_checklist",
+  "type": "Subsection",
+  "number": "15.10.2",
+  "title": "A generic-programming checklist",
+  "body": " A generic-programming checklist   Questions to ask before writing a template      Question  Reason   Is the algorithm genuinely the same? Use a template when the type changes but the behavior remains the same.  What operations are required? Document the expressions used by the template body.  Should the function copy its argument? Choose value, reference, or constant reference deliberately.  Would an existing standard component work? Prefer tested library containers and algorithms when they fit.  Will the definition be visible? Place reusable template definitions where instantiating code can see them.    "
+},
+{
+  "id": "chapter15_subsection_template_capstone",
+  "level": "2",
+  "url": "chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_template_capstone",
+  "type": "Subsection",
+  "number": "15.10.3",
+  "title": "A generic score summary",
+  "body": " A generic score summary   Using a generic algorithm with standard containers   #include <algorithm> #include <iostream> #include <vector> template <typename T> T calculate_total(const std::vector<T>& values) { T total{}; for (const T& value : values) { total += value; } return total; } template <typename T> T calculate_largest(const std::vector<T>& values) { return *std::max_element(values.begin(), values.end()); } int main() { std::vector<int> scores{88, 94, 79, 91}; std::cout << calculate_total(scores) << '\\n'; std::cout << calculate_largest(scores) << '\\n'; return 0; }    Both algorithms work with a vector of any type that supports the required operations. The standard library algorithm std::max_element() is itself a function template, so the example combines user-defined and library generic programming.  "
+},
+{
+  "id": "exercises_chapter15_standard_library_templates",
+  "level": "2",
+  "url": "chapter15_standard_library_templates_and_algorithms.html#exercises_chapter15_standard_library_templates",
+  "type": "Exercises",
+  "number": "15.10.4",
+  "title": "Exercises",
+  "body": " Exercises   What must be true for print_sorted_values() to work with a type?   The type must always be an integer. The function is intended to support more than integers.  The type must support the operations used by sorting and output. Generic code depends on the operations in its body.  The type must inherit from std::vector . The element type need not inherit from the container.  The type must be stored in a binary file. File representation is unrelated to this algorithm.  The type must be declared with a template keyword by the programmer. A type can work with a generic algorithm without being a template.     Select all examples of generic programming in this section.   A function template calculates a vector total. The same algorithm supports different element types.  std::vector<T> supports many element types. The container is a class template.  std::sort() works with many comparable element types. The standard algorithm is generic.  A separate hand-written function for every numeric type That approach duplicates rather than generalizes the algorithm.  A generic algorithm ignores the operations required by its implementation. Every instantiated algorithm still requires suitable operations.     Select all good reasons to use standard-library templates and algorithms.   They reduce repeated implementations of common operations. Generic library components provide reusable algorithms.  They communicate common operations through familiar interfaces. Standard names make code easier to recognize and maintain.  They can work with many types that meet their requirements. Generic algorithms depend on supported operations.  They remove the need to understand the algorithm's requirements. The element type must still support the required operations.  They guarantee that every operation is faster than a custom algorithm. Performance depends on the algorithm, data, and implementation.     What does std::sort() generally require of the elements it sorts?   They must all be strings. Sorting can work with many comparable types.  They must support the comparisons or ordering operations used by the algorithm. Generic algorithms depend on required operations.  They must inherit from std::sort . std::sort is a function template, not a base class.  They must be stored in a binary file. Sorting is unrelated to file representation.  They must be dynamically allocated individually. The algorithm can sort elements in ordinary containers.     Arrange the blocks to calculate a generic vector total.   template <typename T>  T calculate_total(const std::vector<T>& values) {  T total{};  for (const T& value : values) { total += value; }  return total;  }  int calculate_total(const std::vector<int>& values) {    "
+},
+{
+  "id": "chapter15_glossary",
+  "level": "1",
+  "url": "chapter15_glossary.html",
+  "type": "Glossary",
+  "number": "15.11",
+  "title": "Chapter 15 Glossary",
+  "body": " Chapter 15 Glossary  template A compile-time pattern from which functions or classes can be generated for specific arguments.  generic programming Designing algorithms and data structures to work with many types that satisfy stated requirements.  template parameter A placeholder for a type or compile-time value in a template declaration.  template argument A type or value supplied for a template parameter.  template instantiation The compile-time process of generating a usable specialization from a template and its arguments.  function template A template that describes a family of related functions.  class template A template that describes a family of related classes.  type deduction The compiler's process of determining template arguments from function arguments or context.  explicit template argument A template argument written directly in angle brackets by the programmer.  non-type template parameter A template parameter representing a compile-time value rather than a type.  specialization A particular implementation generated or supplied for selected template arguments.  full specialization A complete implementation for one exact combination of template arguments, introduced with template <> .  static_assert A compile-time check that stops compilation when its condition is false.  header guard A preprocessor pattern that prevents a header's contents from being included repeatedly in one translation unit.  translation unit A source file after its included header contents have been processed by the preprocessor.  abstract data type A type described by its public operations and guarantees rather than its representation.  invariant A rule about an object's valid state that its operations should preserve.  template requirement An operation or property that a type must provide for an instantiation to compile.  standard algorithm A reusable generic algorithm provided by the C++ standard library.  specialization type The concrete function or class type produced after template arguments are supplied.  "
+},
+{
+  "id": "chapter15_glossary_template-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_template-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A compile-time pattern from which functions or classes can be generated for specific arguments. "
+},
+{
+  "id": "chapter15_glossary_generic_programming-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_generic_programming-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "Designing algorithms and data structures to work with many types that satisfy stated requirements. "
+},
+{
+  "id": "chapter15_glossary_template_parameter-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_template_parameter-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A placeholder for a type or compile-time value in a template declaration. "
+},
+{
+  "id": "chapter15_glossary_template_argument-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_template_argument-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A type or value supplied for a template parameter. "
+},
+{
+  "id": "chapter15_glossary_instantiation-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_instantiation-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The compile-time process of generating a usable specialization from a template and its arguments. "
+},
+{
+  "id": "chapter15_glossary_function_template-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_function_template-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A template that describes a family of related functions. "
+},
+{
+  "id": "chapter15_glossary_class_template-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_class_template-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A template that describes a family of related classes. "
+},
+{
+  "id": "chapter15_glossary_type_deduction-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_type_deduction-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The compiler's process of determining template arguments from function arguments or context. "
+},
+{
+  "id": "chapter15_glossary_explicit_template_argument-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_explicit_template_argument-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A template argument written directly in angle brackets by the programmer. "
+},
+{
+  "id": "chapter15_glossary_non_type_parameter-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_non_type_parameter-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A template parameter representing a compile-time value rather than a type. "
+},
+{
+  "id": "chapter15_glossary_specialization-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_specialization-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A particular implementation generated or supplied for selected template arguments. "
+},
+{
+  "id": "chapter15_glossary_full_specialization-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_full_specialization-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A complete implementation for one exact combination of template arguments, introduced with template <> . "
+},
+{
+  "id": "chapter15_glossary_static_assert-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_static_assert-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A compile-time check that stops compilation when its condition is false. "
+},
+{
+  "id": "chapter15_glossary_header_guard-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_header_guard-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A preprocessor pattern that prevents a header's contents from being included repeatedly in one translation unit. "
+},
+{
+  "id": "chapter15_glossary_translation_unit-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_translation_unit-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A source file after its included header contents have been processed by the preprocessor. "
+},
+{
+  "id": "chapter15_glossary_adt-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_adt-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A type described by its public operations and guarantees rather than its representation. "
+},
+{
+  "id": "chapter15_glossary_invariant-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_invariant-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A rule about an object's valid state that its operations should preserve. "
+},
+{
+  "id": "chapter15_glossary_requirement-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_requirement-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "An operation or property that a type must provide for an instantiation to compile. "
+},
+{
+  "id": "chapter15_glossary_standard_algorithm-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_standard_algorithm-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "A reusable generic algorithm provided by the C++ standard library. "
+},
+{
+  "id": "chapter15_glossary_specialization_type-2",
+  "level": "2",
+  "url": "chapter15_glossary.html#chapter15_glossary_specialization_type-2",
+  "type": "Paragraph",
+  "number": "",
+  "title": "",
+  "body": "The concrete function or class type produced after template arguments are supplied. "
+},
+{
+  "id": "chapter15_exercises",
+  "level": "1",
+  "url": "chapter15_exercises.html",
+  "type": "Exercises",
+  "number": "15.12",
+  "title": "Chapter 15 Exercises",
+  "body": " Chapter 15 Exercises   What is the main purpose of a C++ template?   To postpone every error until runtime Templates are checked during compilation.  To describe reusable code for multiple types or compile-time values Templates express a compile-time pattern.  To replace all class definitions Classes and class templates are both useful.  To make every type inherit from one base class Templates do not require inheritance.  To store values in a binary file Templates describe program code, not file formats.     Select all statements about template instantiation.   It occurs during compilation. The compiler generates a specialization.  It uses supplied template arguments. Arguments determine the selected type or value.  It checks whether the selected type supports required operations. Generic code still has requirements.  It waits for user input before selecting a type. Template selection is not a runtime decision.  It always generates every possible type specialization. Only needed specializations are generally instantiated.     Why are template definitions commonly placed in header files?   Headers execute before main() . Headers are processed as source text.  The compiler needs to see the definition when it instantiates the template. The definition is the code-generation pattern.  Headers automatically create heap objects. Header inclusion does not itself allocate objects.  Templates cannot be used in source files. Templates can be defined and used in one source file.  Header guards perform type deduction. Header guards prevent repeated inclusion.     Select all characteristics of a template-based abstract data type.   It provides a public set of operations. The interface describes what users can do.  It protects or hides its representation. Abstraction separates use from implementation.  It preserves invariants through its operations. Valid operations keep the object valid.  It must expose every data member publicly. Public representation can weaken abstraction.  Its template parameter removes the need for requirements. Generic types still depend on supported operations.    "
+},
+{
+  "id": "chapter15_component_exercise_template",
+  "level": "2",
+  "url": "chapter15_exercises.html#chapter15_component_exercise_template",
+  "type": "Exercise",
+  "number": "15.12.1",
+  "title": "",
+  "body": " What is the main purpose of a C++ template?   To postpone every error until runtime Templates are checked during compilation.  To describe reusable code for multiple types or compile-time values Templates express a compile-time pattern.  To replace all class definitions Classes and class templates are both useful.  To make every type inherit from one base class Templates do not require inheritance.  To store values in a binary file Templates describe program code, not file formats.   "
+},
+{
+  "id": "chapter15_component_exercise_instantiation",
+  "level": "2",
+  "url": "chapter15_exercises.html#chapter15_component_exercise_instantiation",
+  "type": "Exercise",
+  "number": "15.12.2",
+  "title": "",
+  "body": " Select all statements about template instantiation.   It occurs during compilation. The compiler generates a specialization.  It uses supplied template arguments. Arguments determine the selected type or value.  It checks whether the selected type supports required operations. Generic code still has requirements.  It waits for user input before selecting a type. Template selection is not a runtime decision.  It always generates every possible type specialization. Only needed specializations are generally instantiated.   "
+},
+{
+  "id": "chapter15_component_exercise_headers",
+  "level": "2",
+  "url": "chapter15_exercises.html#chapter15_component_exercise_headers",
+  "type": "Exercise",
+  "number": "15.12.3",
+  "title": "",
+  "body": " Why are template definitions commonly placed in header files?   Headers execute before main() . Headers are processed as source text.  The compiler needs to see the definition when it instantiates the template. The definition is the code-generation pattern.  Headers automatically create heap objects. Header inclusion does not itself allocate objects.  Templates cannot be used in source files. Templates can be defined and used in one source file.  Header guards perform type deduction. Header guards prevent repeated inclusion.   "
+},
+{
+  "id": "chapter15_component_exercise_adt",
+  "level": "2",
+  "url": "chapter15_exercises.html#chapter15_component_exercise_adt",
+  "type": "Exercise",
+  "number": "15.12.4",
+  "title": "",
+  "body": " Select all characteristics of a template-based abstract data type.   It provides a public set of operations. The interface describes what users can do.  It protects or hides its representation. Abstraction separates use from implementation.  It preserves invariants through its operations. Valid operations keep the object valid.  It must expose every data member publicly. Public representation can weaken abstraction.  Its template parameter removes the need for requirements. Generic types still depend on supported operations.   "
+},
+{
+  "id": "chapter15_mixed_up_code",
+  "level": "1",
+  "url": "chapter15_mixed_up_code.html",
+  "type": "Exercises",
+  "number": "15.13",
+  "title": "Chapter 15 Mixed-Up Code Practice",
+  "body": " Chapter 15 Mixed-Up Code Practice   Arrange the blocks to define a function template that returns the larger value.   template <typename T>  T choose_larger(T first, T second) {  return first > second ? first : second;  }  typename template <T>     Arrange the blocks to declare a simple class template.   template <typename T>  class Box {  private:  T value;  };  private T;     Arrange the blocks to add an arithmetic-type requirement.   template <typename T>  T double_value(T value) {  static_assert(std::is_arithmetic_v<T>);  return value + value;  }  assert_runtime(std::is_arithmetic_v<T>);    "
+},
+{
+  "id": "chapter15_mixed_up_function_template",
+  "level": "2",
+  "url": "chapter15_mixed_up_code.html#chapter15_mixed_up_function_template",
+  "type": "Exercise",
+  "number": "15.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to define a function template that returns the larger value.   template <typename T>  T choose_larger(T first, T second) {  return first > second ? first : second;  }  typename template <T>   "
+},
+{
+  "id": "chapter15_mixed_up_class_template",
+  "level": "2",
+  "url": "chapter15_mixed_up_code.html#chapter15_mixed_up_class_template",
+  "type": "Exercise",
+  "number": "15.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to declare a simple class template.   template <typename T>  class Box {  private:  T value;  };  private T;   "
+},
+{
+  "id": "chapter15_mixed_up_static_assert",
+  "level": "2",
+  "url": "chapter15_mixed_up_code.html#chapter15_mixed_up_static_assert",
+  "type": "Exercise",
+  "number": "15.13.yes",
+  "title": "",
+  "body": " Arrange the blocks to add an arithmetic-type requirement.   template <typename T>  T double_value(T value) {  static_assert(std::is_arithmetic_v<T>);  return value + value;  }  assert_runtime(std::is_arithmetic_v<T>);   "
+},
+{
+  "id": "chapter15_coding_practice",
+  "level": "1",
+  "url": "chapter15_coding_practice.html",
+  "type": "Exercises",
+  "number": "15.14",
+  "title": "Chapter 15 Coding Practice",
+  "body": " Chapter 15 Coding Practice   Build a Function Template  Write a function template named report_larger() that accepts two values of the same type and returns the larger value. Test it with int , double , and std::string . Explain which operation the type must support.    Build a Class Template  Define a class template named Pair with two type parameters. Store one value of each type, initialize both through a constructor, and provide get_first() and get_second() member functions.    Build a Generic Stack ADT  Define a class template named Stack that stores values in a private std::vector<T> . Provide push() , pop() , is_empty() , and size() . State and preserve the invariant that pop() is called only when the stack is not empty.   "
+},
+{
+  "id": "chapter15_coding_function_template",
+  "level": "2",
+  "url": "chapter15_coding_practice.html#chapter15_coding_function_template",
+  "type": "Exercise",
+  "number": "15.14.1",
+  "title": "Build a Function Template.",
+  "body": " Build a Function Template  Write a function template named report_larger() that accepts two values of the same type and returns the larger value. Test it with int , double , and std::string . Explain which operation the type must support.  "
+},
+{
+  "id": "chapter15_coding_class_template",
+  "level": "2",
+  "url": "chapter15_coding_practice.html#chapter15_coding_class_template",
+  "type": "Exercise",
+  "number": "15.14.2",
+  "title": "Build a Class Template.",
+  "body": " Build a Class Template  Define a class template named Pair with two type parameters. Store one value of each type, initialize both through a constructor, and provide get_first() and get_second() member functions.  "
+},
+{
+  "id": "chapter15_coding_generic_adt",
+  "level": "2",
+  "url": "chapter15_coding_practice.html#chapter15_coding_generic_adt",
+  "type": "Exercise",
+  "number": "15.14.3",
+  "title": "Build a Generic Stack ADT.",
+  "body": " Build a Generic Stack ADT  Define a class template named Stack that stores values in a private std::vector<T> . Provide push() , pop() , is_empty() , and size() . State and preserve the invariant that pop() is called only when the stack is not empty.  "
 }
 ]
 

@@ -59,14 +59,14 @@ eBookConfig.allow_pairs = false;
 eBookConfig.enableScratchAC = false;
 eBookConfig.build_info = "";
 eBookConfig.python3 = null;
-eBookConfig.runestone_version = '8.4.3';
+eBookConfig.runestone_version = '8.4.5';
 eBookConfig.jobehost = '';
 eBookConfig.proxyuri_runs = '';
 eBookConfig.proxyuri_files = '';
 eBookConfig.enable_chatcodes =  false;
 </script>
 <!--*** Runestone Services ***-->
-<script src="_static/prefix-runtime.90336ab72cbb648f.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.1f0ec0deacd7bb16.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
+<script src="_static/prefix-runtime.a0088f9add41fca6.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.c97e392d8ab1b208.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.52ceae47a9e6e8ed.css">
 <script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.26.0/components/prism-core.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.26.0/plugins/autoloader/prism-autoloader.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.26.0/plugins/line-numbers/prism-line-numbers.min.js" integrity="sha512-dubtf8xMHSQlExGRQ5R7toxHLgSDZ0K7AunqPWHXmJQ8XyVIG19S1T95gBxlAeGOK02P4Da2RTnQz0Za0H0ebQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.26.0/plugins/line-highlight/prism-line-highlight.min.js" integrity="sha512-93uCmm0q+qO5Lb1huDqr7tywS8A2TFA+1/WHvyiWaK6/pvsFl6USnILagntBx8JnVbQH5s3n0vQZY6xNthNfKA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
 </script>
 </head>
@@ -888,7 +888,8 @@ eBookConfig.enable_chatcodes =  false;
 <ul id="ptx-toc-group-chapter12_binary-files-bytes-and-object-representation" class="structural toc-item-list">
 <li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter12_binary-files-bytes-and-object-representation.html#chapter12_binary-output" class="internal"><span class="codenumber">12.5.1</span> <span class="title">Writing bytes with <code class="code-inline tex2jax_ignore">write()</code></span></a></div></li>
 <li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter12_binary-files-bytes-and-object-representation.html#chapter12_binary-input" class="internal"><span class="codenumber">12.5.2</span> <span class="title">Reading bytes with <code class="code-inline tex2jax_ignore">read()</code></span></a></div></li>
-<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter12_binary-files-bytes-and-object-representation.html#chapter12_object-representation" class="internal"><span class="codenumber">12.5.3</span> <span class="title">Object representation is not automatically a file format</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter12_binary-files-bytes-and-object-representation.html#chapter12_binary-stream-member-functions" class="internal"><span class="codenumber">12.5.3</span> <span class="title">Useful binary-stream member functions</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter12_binary-files-bytes-and-object-representation.html#chapter12_object-representation" class="internal"><span class="codenumber">12.5.4</span> <span class="title">Object representation is not automatically a file format</span></a></div></li>
 </ul>
 </li>
 <li class="toc-item toc-section">
@@ -1020,6 +1021,205 @@ eBookConfig.enable_chatcodes =  false;
 <li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter13_exercises.html" class="internal"><span class="codenumber">13.11</span> <span class="title">Chapter 13 Exercises</span></a></div></li>
 <li class="toc-item toc-exercises active"><div class="toc-title-box"><a href="chapter13_mixed_up_code.html" class="internal"><span class="codenumber">13.12</span> <span class="title">Chapter 13 Mixed-Up Code Practice</span></a></div></li>
 <li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter13_coding_practice.html" class="internal"><span class="codenumber">13.13</span> <span class="title">Chapter 13 Coding Practice</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="chapter14_pointers_dynamic_memory_part2.html" class="internal"><span class="codenumber">14</span> <span class="title">Pointers and Dynamic Memory, Part 2</span></a></div>
+<ul id="ptx-toc-group-chapter14_pointers_dynamic_memory_part2" class="structural toc-item-list">
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html" class="internal"><span class="codenumber">14.1</span> <span class="title">Ownership and Object Lifetime</span></a></div>
+<ul id="ptx-toc-group-chapter14_ownership_and_object_lifetime" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html#chapter14_subsection_pointer_ownership" class="internal"><span class="codenumber">14.1.1</span> <span class="title">A pointer does not automatically own its target</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html#chapter14_subsection_ownership_failures" class="internal"><span class="codenumber">14.1.2</span> <span class="title">Problems caused by unclear ownership</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html#chapter14_subsection_observing_existing_objects" class="internal"><span class="codenumber">14.1.3</span> <span class="title">Observing an object without owning it</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html#chapter14_subsection_ownership_design_rule" class="internal"><span class="codenumber">14.1.4</span> <span class="title">A practical ownership rule</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_ownership_and_object_lifetime.html#exercises_chapter14_ownership" class="internal"><span class="codenumber">14.1.5</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_raii_resource_management.html" class="internal"><span class="codenumber">14.2</span> <span class="title">RAII: Resource Acquisition Is Initialization</span></a></div>
+<ul id="ptx-toc-group-chapter14_raii_resource_management" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_raii_resource_management.html#chapter14_subsection_raii_lifetime" class="internal"><span class="codenumber">14.2.1</span> <span class="title">Scope controls resource lifetime</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_raii_resource_management.html#chapter14_subsection_raii_dynamic_memory" class="internal"><span class="codenumber">14.2.2</span> <span class="title">RAII prevents memory leaks</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_raii_resource_management.html#chapter14_subsection_raii_exceptions" class="internal"><span class="codenumber">14.2.3</span> <span class="title">RAII and failure</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_raii_resource_management.html#exercises_chapter14_raii" class="internal"><span class="codenumber">14.2.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_unique_ptr_exclusive_ownership.html" class="internal"><span class="codenumber">14.3</span> <span class="title">Exclusive Ownership with <code class="code-inline tex2jax_ignore">std::unique_ptr</code></span></a></div>
+<ul id="ptx-toc-group-chapter14_unique_ptr_exclusive_ownership" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_make_unique" class="internal"><span class="codenumber">14.3.1</span> <span class="title">Creating a unique owner</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_unique_ptr_operations" class="internal"><span class="codenumber">14.3.2</span> <span class="title">Useful <code class="code-inline tex2jax_ignore">unique_ptr</code> operations</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_unique_ptr_exclusive_ownership.html#chapter14_subsection_unique_ptr_no_copy" class="internal"><span class="codenumber">14.3.3</span> <span class="title">Exclusive ownership means no copying</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_unique_ptr_exclusive_ownership.html#exercises_chapter14_unique_ptr" class="internal"><span class="codenumber">14.3.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_moving_ownership.html" class="internal"><span class="codenumber">14.4</span> <span class="title">Moving Ownership</span></a></div>
+<ul id="ptx-toc-group-chapter14_moving_ownership" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_moving_ownership.html#chapter14_subsection_unique_ptr_move" class="internal"><span class="codenumber">14.4.1</span> <span class="title">Transferring exclusive ownership</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_moving_ownership.html#chapter14_subsection_move_function_parameters" class="internal"><span class="codenumber">14.4.2</span> <span class="title">Moving ownership into and out of functions</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_moving_ownership.html#chapter14_subsection_moved_from_unique_ptr" class="internal"><span class="codenumber">14.4.3</span> <span class="title">Using a moved-from pointer</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_moving_ownership.html#exercises_chapter14_moving_ownership" class="internal"><span class="codenumber">14.4.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_dynamic_arrays_and_smart_pointers.html" class="internal"><span class="codenumber">14.5</span> <span class="title">Dynamic Arrays and Smart Pointers</span></a></div>
+<ul id="ptx-toc-group-chapter14_dynamic_arrays_and_smart_pointers" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_unique_ptr_array" class="internal"><span class="codenumber">14.5.1</span> <span class="title">Owning a dynamic array</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_array_choice" class="internal"><span class="codenumber">14.5.2</span> <span class="title">Choosing between an array pointer and a vector</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_dynamic_arrays_and_smart_pointers.html#chapter14_subsection_array_bounds" class="internal"><span class="codenumber">14.5.3</span> <span class="title">Array size and bounds</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_dynamic_arrays_and_smart_pointers.html#exercises_chapter14_dynamic_arrays" class="internal"><span class="codenumber">14.5.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_shared_ptr_shared_ownership.html" class="internal"><span class="codenumber">14.6</span> <span class="title">Shared Ownership with <code class="code-inline tex2jax_ignore">std::shared_ptr</code></span></a></div>
+<ul id="ptx-toc-group-chapter14_shared_ptr_shared_ownership" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_shared_ptr_count" class="internal"><span class="codenumber">14.6.1</span> <span class="title">Reference counting</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_shared_ptr_when" class="internal"><span class="codenumber">14.6.2</span> <span class="title">When shared ownership is appropriate</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_shared_ptr_shared_ownership.html#chapter14_subsection_make_shared" class="internal"><span class="codenumber">14.6.3</span> <span class="title">Prefer <code class="code-inline tex2jax_ignore">make_shared()</code></span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_shared_ptr_shared_ownership.html#exercises_chapter14_shared_ptr" class="internal"><span class="codenumber">14.6.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_non_owning_pointers_and_references.html" class="internal"><span class="codenumber">14.7</span> <span class="title">Non-Owning Pointers and References</span></a></div>
+<ul id="ptx-toc-group-chapter14_non_owning_pointers_and_references" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_non_owning_pointers_and_references.html#chapter14_subsection_reference_observer" class="internal"><span class="codenumber">14.7.1</span> <span class="title">References as non-owning parameters</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_non_owning_pointers_and_references.html#chapter14_subsection_raw_pointer_observer" class="internal"><span class="codenumber">14.7.2</span> <span class="title">Raw pointers as optional observers</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_non_owning_pointers_and_references.html#chapter14_subsection_observer_lifetime" class="internal"><span class="codenumber">14.7.3</span> <span class="title">The observer must not outlive the owner</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_non_owning_pointers_and_references.html#exercises_chapter14_non_owning" class="internal"><span class="codenumber">14.7.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_weak_ptr_and_ownership_cycles.html" class="internal"><span class="codenumber">14.8</span> <span class="title"><code class="code-inline tex2jax_ignore">std::weak_ptr</code> and Ownership Cycles</span></a></div>
+<ul id="ptx-toc-group-chapter14_weak_ptr_and_ownership_cycles" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_shared_cycle" class="internal"><span class="codenumber">14.8.1</span> <span class="title">How a cycle prevents destruction</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_weak_ptr_observer" class="internal"><span class="codenumber">14.8.2</span> <span class="title">A weak pointer observes without owning</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_weak_ptr_and_ownership_cycles.html#chapter14_subsection_weak_ptr_use" class="internal"><span class="codenumber">14.8.3</span> <span class="title">Use <code class="code-inline tex2jax_ignore">weak_ptr</code> when ownership is not required</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_weak_ptr_and_ownership_cycles.html#exercises_chapter14_weak_ptr" class="internal"><span class="codenumber">14.8.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_smart_pointers_with_polymorphic_objects.html" class="internal"><span class="codenumber">14.9</span> <span class="title">Smart Pointers with Polymorphic Objects</span></a></div>
+<ul id="ptx-toc-group-chapter14_smart_pointers_with_polymorphic_objects" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_polymorphic_unique_ptr" class="internal"><span class="codenumber">14.9.1</span> <span class="title">A collection of polymorphic owners</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_virtual_destructor_requirement" class="internal"><span class="codenumber">14.9.2</span> <span class="title">Why the base destructor must be virtual</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_smart_pointers_with_polymorphic_objects.html#chapter14_subsection_unique_ptr_polymorphic_guidance" class="internal"><span class="codenumber">14.9.3</span> <span class="title">Guidance for polymorphic ownership</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_smart_pointers_with_polymorphic_objects.html#exercises_chapter14_polymorphic_smart_pointers" class="internal"><span class="codenumber">14.9.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter14_complete_resource_managing_application.html" class="internal"><span class="codenumber">14.10</span> <span class="title">A Complete Resource-Managing Application</span></a></div>
+<ul id="ptx-toc-group-chapter14_complete_resource_managing_application" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_complete_resource_managing_application.html#chapter14_subsection_shape_gallery_design" class="internal"><span class="codenumber">14.10.1</span> <span class="title">Designing the owner</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_complete_resource_managing_application.html#chapter14_subsection_shape_gallery_program" class="internal"><span class="codenumber">14.10.2</span> <span class="title">Saving a report from owned polymorphic objects</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter14_complete_resource_managing_application.html#chapter14_subsection_resource_management_summary" class="internal"><span class="codenumber">14.10.3</span> <span class="title">Ownership decisions in the application</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_complete_resource_managing_application.html#exercises_chapter14_complete_application" class="internal"><span class="codenumber">14.10.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-glossary"><div class="toc-title-box"><a href="chapter14_glossary.html" class="internal"><span class="codenumber">14.11</span> <span class="title">Chapter 14 Glossary</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_exercises.html" class="internal"><span class="codenumber">14.12</span> <span class="title">Chapter 14 Exercises</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_mixed_up_code.html" class="internal"><span class="codenumber">14.13</span> <span class="title">Chapter 14 Mixed-Up Code Practice</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter14_coding_practice.html" class="internal"><span class="codenumber">14.14</span> <span class="title">Chapter 14 Coding Practice</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-chapter">
+<div class="toc-title-box"><a href="chapter15_templates_generic_programming.html" class="internal"><span class="codenumber">15</span> <span class="title">Templates and Generic Programming</span></a></div>
+<ul id="ptx-toc-group-chapter15_templates_generic_programming" class="structural toc-item-list">
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_why_templates_exist.html" class="internal"><span class="codenumber">15.1</span> <span class="title">Why Templates Exist</span></a></div>
+<ul id="ptx-toc-group-chapter15_why_templates_exist" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_why_templates_exist.html#chapter15_subsection_repeated_type_logic" class="internal"><span class="codenumber">15.1.1</span> <span class="title">Repeating an algorithm for several types</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_why_templates_exist.html#chapter15_subsection_generic_programming" class="internal"><span class="codenumber">15.1.2</span> <span class="title">Generic programming</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_why_templates_exist.html#chapter15_subsection_library_templates" class="internal"><span class="codenumber">15.1.3</span> <span class="title">Templates already used in the standard library</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_why_templates_exist.html#exercises_chapter15_why_templates" class="internal"><span class="codenumber">15.1.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_function_templates.html" class="internal"><span class="codenumber">15.2</span> <span class="title">Function Templates</span></a></div>
+<ul id="ptx-toc-group-chapter15_function_templates" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_function_templates.html#chapter15_subsection_function_template_syntax" class="internal"><span class="codenumber">15.2.1</span> <span class="title">Function-template syntax</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_function_templates.html#chapter15_subsection_template_instantiation" class="internal"><span class="codenumber">15.2.2</span> <span class="title">Instantiation creates a usable function</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_function_templates.html#chapter15_subsection_template_requirements" class="internal"><span class="codenumber">15.2.3</span> <span class="title">Operations required by a template</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_function_templates.html#exercises_chapter15_function_templates" class="internal"><span class="codenumber">15.2.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_type_deduction_and_explicit_arguments.html" class="internal"><span class="codenumber">15.3</span> <span class="title">Type Deduction and Explicit Template Arguments</span></a></div>
+<ul id="ptx-toc-group-chapter15_type_deduction_and_explicit_arguments" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_deduced_type" class="internal"><span class="codenumber">15.3.1</span> <span class="title">Deduction from function arguments</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_explicit_template_argument" class="internal"><span class="codenumber">15.3.2</span> <span class="title">Providing an explicit type</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_type_deduction_and_explicit_arguments.html#chapter15_subsection_deduction_limits" class="internal"><span class="codenumber">15.3.3</span> <span class="title">Limits of deduction</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_type_deduction_and_explicit_arguments.html#exercises_chapter15_type_deduction" class="internal"><span class="codenumber">15.3.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_template_parameters_references_and_overloading.html" class="internal"><span class="codenumber">15.4</span> <span class="title">Template Parameters, References, and Overloading</span></a></div>
+<ul id="ptx-toc-group-chapter15_template_parameters_references_and_overloading" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_parameter_design" class="internal"><span class="codenumber">15.4.1</span> <span class="title">Choosing template parameter forms</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_overloading" class="internal"><span class="codenumber">15.4.2</span> <span class="title">Overloading and templates</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_parameters_references_and_overloading.html#chapter15_subsection_template_operation_requirements" class="internal"><span class="codenumber">15.4.3</span> <span class="title">Operations still must be supported</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_template_parameters_references_and_overloading.html#exercises_chapter15_template_parameters" class="internal"><span class="codenumber">15.4.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_class_templates.html" class="internal"><span class="codenumber">15.5</span> <span class="title">Class Templates</span></a></div>
+<ul id="ptx-toc-group-chapter15_class_templates" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_class_templates.html#chapter15_subsection_box_class_template" class="internal"><span class="codenumber">15.5.1</span> <span class="title">A simple class template</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_class_templates.html#chapter15_subsection_multiple_class_parameters" class="internal"><span class="codenumber">15.5.2</span> <span class="title">Multiple class-template parameters</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_class_templates.html#chapter15_subsection_class_template_interface" class="internal"><span class="codenumber">15.5.3</span> <span class="title">Designing the public interface</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_class_templates.html#exercises_chapter15_class_templates" class="internal"><span class="codenumber">15.5.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_non_type_template_parameters.html" class="internal"><span class="codenumber">15.6</span> <span class="title">Non-Type Template Parameters</span></a></div>
+<ul id="ptx-toc-group-chapter15_non_type_template_parameters" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_non_type_template_parameters.html#chapter15_subsection_fixed_buffer" class="internal"><span class="codenumber">15.6.1</span> <span class="title">A fixed-size buffer template</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_non_type_template_parameters.html#chapter15_subsection_compile_time_values" class="internal"><span class="codenumber">15.6.2</span> <span class="title">Compile-time values and run-time values</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_non_type_template_parameters.html#chapter15_subsection_array_connection" class="internal"><span class="codenumber">15.6.3</span> <span class="title">Connection to <code class="code-inline tex2jax_ignore">std::array</code></span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_non_type_template_parameters.html#exercises_chapter15_non_type_parameters" class="internal"><span class="codenumber">15.6.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_templates_and_header_files.html" class="internal"><span class="codenumber">15.7</span> <span class="title">Templates and Header Files</span></a></div>
+<ul id="ptx-toc-group-chapter15_templates_and_header_files" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_templates_and_header_files.html#chapter15_subsection_template_header_pattern" class="internal"><span class="codenumber">15.7.1</span> <span class="title">A template header pattern</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_templates_and_header_files.html#chapter15_subsection_header_guards_templates" class="internal"><span class="codenumber">15.7.2</span> <span class="title">Header guards still matter</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_templates_and_header_files.html#chapter15_subsection_template_cpp_files" class="internal"><span class="codenumber">15.7.3</span> <span class="title">Why templates are different from ordinary functions</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_templates_and_header_files.html#exercises_chapter15_template_headers" class="internal"><span class="codenumber">15.7.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_specialization_and_compile_time_checks.html" class="internal"><span class="codenumber">15.8</span> <span class="title">Specialization and Compile-Time Checks</span></a></div>
+<ul id="ptx-toc-group-chapter15_specialization_and_compile_time_checks" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_full_specialization" class="internal"><span class="codenumber">15.8.1</span> <span class="title">Full specialization</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_static_assert" class="internal"><span class="codenumber">15.8.2</span> <span class="title">Checking requirements with <code class="code-inline tex2jax_ignore">static_assert</code></span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_specialization_and_compile_time_checks.html#chapter15_subsection_specialization_guidance" class="internal"><span class="codenumber">15.8.3</span> <span class="title">Specialization is not ordinary overloading</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_specialization_and_compile_time_checks.html#exercises_chapter15_specialization" class="internal"><span class="codenumber">15.8.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_template_based_abstract_data_types.html" class="internal"><span class="codenumber">15.9</span> <span class="title">Template-Based Abstract Data Types</span></a></div>
+<ul id="ptx-toc-group-chapter15_template_based_abstract_data_types" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_based_abstract_data_types.html#chapter15_subsection_stack_template" class="internal"><span class="codenumber">15.9.1</span> <span class="title">A generic stack</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_based_abstract_data_types.html#chapter15_subsection_adt_invariants" class="internal"><span class="codenumber">15.9.2</span> <span class="title">Protecting the ADT invariant</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_template_based_abstract_data_types.html#chapter15_subsection_generic_adt_design" class="internal"><span class="codenumber">15.9.3</span> <span class="title">Designing a useful generic ADT</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_template_based_abstract_data_types.html#exercises_chapter15_template_adts" class="internal"><span class="codenumber">15.9.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-section">
+<div class="toc-title-box"><a href="chapter15_standard_library_templates_and_algorithms.html" class="internal"><span class="codenumber">15.10</span> <span class="title">Standard Library Templates and Generic Algorithms</span></a></div>
+<ul id="ptx-toc-group-chapter15_standard_library_templates_and_algorithms" class="structural toc-item-list">
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_generic_algorithm" class="internal"><span class="codenumber">15.10.1</span> <span class="title">A generic algorithm for a vector</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_generic_programming_checklist" class="internal"><span class="codenumber">15.10.2</span> <span class="title">A generic-programming checklist</span></a></div></li>
+<li class="toc-item toc-subsection"><div class="toc-title-box"><a href="chapter15_standard_library_templates_and_algorithms.html#chapter15_subsection_template_capstone" class="internal"><span class="codenumber">15.10.3</span> <span class="title">A generic score summary</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_standard_library_templates_and_algorithms.html#exercises_chapter15_standard_library_templates" class="internal"><span class="codenumber">15.10.4</span> <span class="title">Exercises</span></a></div></li>
+</ul>
+</li>
+<li class="toc-item toc-glossary"><div class="toc-title-box"><a href="chapter15_glossary.html" class="internal"><span class="codenumber">15.11</span> <span class="title">Chapter 15 Glossary</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_exercises.html" class="internal"><span class="codenumber">15.12</span> <span class="title">Chapter 15 Exercises</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_mixed_up_code.html" class="internal"><span class="codenumber">15.13</span> <span class="title">Chapter 15 Mixed-Up Code Practice</span></a></div></li>
+<li class="toc-item toc-exercises"><div class="toc-title-box"><a href="chapter15_coding_practice.html" class="internal"><span class="codenumber">15.14</span> <span class="title">Chapter 15 Coding Practice</span></a></div></li>
 </ul>
 </li>
 </ul></nav></div>
